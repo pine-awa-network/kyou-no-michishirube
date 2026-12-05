@@ -4,14 +4,13 @@
   "main": "expo-router/entry",
   "private": true,
   "scripts": {
-    "start": "expo start",
-    "start:go": "expo start --go",
-    "android": "expo start --android",
+    "start": "expo start --dev-client",
+    "android": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-android.ps1",
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "check": "npm run typecheck && npm run test",
+    "check": "npm run typecheck && npm run lint && npm run test",
     "lint": "expo lint"
   },
   "jest": {
@@ -39,6 +38,7 @@
     "expo-asset": "~58.0.21",
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
+    "expo-dev-client": "~58.0.22",
     "expo-font": "~58.0.12",
     "expo-linking": "~58.0.17",
     "expo-notifications": "~58.1.11",

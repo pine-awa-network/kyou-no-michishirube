@@ -2,3 +2,6 @@
 *.png binary
 *.jpg binary
 *.ttf binary
+
+# Windows 用スクリプトは CRLF（PowerShell 5.1 が BOM 付き UTF-8 で読む）
+*.ps1 text eol=crlf
