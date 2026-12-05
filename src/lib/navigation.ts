@@ -10,6 +10,11 @@ export function openEpisode(episode: number, date?: string) {
   });
 }
 
+/** 気分のタグ別一覧を開く */
+export function openMoodTag(tag: string) {
+  router.push({ pathname: '/tag/[tag]', params: { tag } });
+}
+
 /** 過去の月の一覧を開く。month は "YYYY-MM" */
 export function openArchiveMonth(month: string, category: PersonCategory | null) {
   router.push({

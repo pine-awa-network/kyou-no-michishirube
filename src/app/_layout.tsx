@@ -46,6 +46,7 @@ export default function RootLayout() {
         <Stack.Screen name="settings" options={{ title: '設定' }} />
         <Stack.Screen name="episode/[episode]" options={{ title: '' }} />
         <Stack.Screen name="archive/[month]" options={{ title: '' }} />
+        <Stack.Screen name="tag/[tag]" options={{ title: '' }} />
       </Stack>
       <ToastHost />
     </SafeAreaProvider>

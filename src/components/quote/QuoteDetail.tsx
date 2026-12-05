@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { openMoodTag } from '../../lib/navigation';
 import { colors, fonts, radius, spacing } from '../../theme';
 import type { Person, Quote } from '../../types';
 import { ActionButtons } from './ActionButtons';
@@ -66,9 +67,15 @@ export function QuoteDetail({
         <Section title="こんな時に">
           <View style={styles.chips}>
             {quote.mood_tags.map((tag) => (
-              <View key={tag} style={styles.chip}>
+              <Pressable
+                key={tag}
+                accessibilityRole="button"
+                accessibilityHint="この気分の言葉の一覧を開きます"
+                onPress={() => openMoodTag(tag)}
+                style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
+              >
                 <Text style={styles.chipText}>{tag}</Text>
-              </View>
+              </Pressable>
             ))}
           </View>
         </Section>
@@ -89,8 +96,9 @@ const styles = StyleSheet.create({
   episodeText: { fontWeight: '700', fontSize: 12, color: colors.onAccent },
   proverb: { fontFamily: fonts.serif, fontSize: 19, lineHeight: 30, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chipPressed: { opacity: 0.7 },
   chip: {
-    minHeight: 36,
+    minHeight: 40,
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
     borderRadius: radius.chip,

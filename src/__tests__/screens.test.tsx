@@ -4,8 +4,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import FavoritesScreen from '../app/(tabs)/favorites';
 import ListScreen from '../app/(tabs)/list';
+import MoodScreen from '../app/(tabs)/mood';
 import ArchiveMonthScreen from '../app/archive/[month]';
 import EpisodeScreen from '../app/episode/[episode]';
+import MoodTagScreen from '../app/tag/[tag]';
 import { __resetDevOverridesForTest, toggleDevStartDate } from '../lib/devDate';
 import {
   __resetFavoritesMemoryForTest,
@@ -210,5 +212,46 @@ describe('過去の月の画面', () => {
     const cards = screen.getAllByRole('button');
     expect(within(cards[0]!).getByText('11月30日（月）')).toBeTruthy();
     expect(within(cards[cards.length - 1]!).getByText('11月1日（日）')).toBeTruthy();
+  });
+});
+
+describe('気分から探す', () => {
+  it('見出し・説明・2グループのタグ・注記を出し、押すとタグ別一覧を開く', async () => {
+    await render(<MoodScreen />);
+    expect(screen.getByText('いまの気分から探す')).toBeTruthy();
+    expect(
+      screen.getByText('今の自分に近いものを選ぶと、これまでに届いた言葉から合うものを表示します。'),
+    ).toBeTruthy();
+    expect(screen.getByText('仕事・人生で迷った時')).toBeTruthy();
+    expect(screen.getByText('心が疲れた時')).toBeTruthy();
+    expect(screen.getAllByRole('button')).toHaveLength(12);
+    expect(screen.getByText('※ 試験導入中の機能です')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('疲れた時'));
+    expect(push).toHaveBeenCalledWith({ pathname: '/tag/[tag]', params: { tag: '疲れた時' } });
+  });
+
+  it('タグ別一覧: 配信済みの言葉だけを1件ずつ', async () => {
+    setJstNoon('2026-12-05');
+    toggleDevStartDate(); // 9/1 開始 → 武蔵の回は何度も配信済み
+    params.mockReturnValue({ tag: '疲れた時' });
+    await render(<MoodTagScreen />);
+    expect(screen.getByText('1件')).toBeTruthy();
+    expect(screen.getAllByText('千日の稽古を鍛とし、万日の稽古を錬とす')).toHaveLength(1);
+  });
+
+  it('タグ別一覧: 未配信の言葉は出さない', async () => {
+    setJstNoon('2026-12-01'); // 第1回（孔子）だけ配信済み
+    params.mockReturnValue({ tag: '疲れた時' });
+    await render(<MoodTagScreen />);
+    expect(screen.getByText('まだこの気分の言葉は届いていません')).toBeTruthy();
+  });
+
+  it('詳細画面の「こんな時に」のチップからもタグ別一覧を開く', async () => {
+    setJstNoon('2026-12-05');
+    params.mockReturnValue({ episode: '1' });
+    await render(<EpisodeScreen />);
+    await fireEvent.press(screen.getByText('人間関係に悩む時'));
+    expect(push).toHaveBeenCalledWith({ pathname: '/tag/[tag]', params: { tag: '人間関係に悩む時' } });
   });
 });

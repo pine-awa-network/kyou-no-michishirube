@@ -28,6 +28,27 @@ export function filterByCategory(
   return days.filter((d) => findPerson(d.item.person_id)?.category === category);
 }
 
+/**
+ * 同じ言葉がループで何度も配信されていても1件にまとめる（いちばん新しい配信日を残す）。
+ * 入力は新しい順であること。
+ */
+export function uniqueByQuote(days: readonly DeliveredDay<Quote>[]): DeliveredDay<Quote>[] {
+  const seen = new Set<number>();
+  return days.filter((d) => {
+    if (seen.has(d.item.id)) return false;
+    seen.add(d.item.id);
+    return true;
+  });
+}
+
+/** 気分のタグを持つ、配信済みの言葉（同じ言葉は1件・新しい順） */
+export function quotesForMoodTag(
+  days: readonly DeliveredDay<Quote>[],
+  tag: string,
+): DeliveredDay<Quote>[] {
+  return uniqueByQuote(days.filter((d) => d.item.mood_tags.includes(tag)));
+}
+
 /** 全角・半角、大文字・小文字の違いを吸収する */
 export function normalizeForSearch(s: string): string {
   return s.normalize('NFKC').toLowerCase();
