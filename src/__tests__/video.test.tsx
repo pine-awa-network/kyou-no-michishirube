@@ -71,7 +71,7 @@ describe('関連動画（video_url がある回）', () => {
 
   it('サムネイルを読み込めない時は、検索ボタンに切り替わる', async () => {
     await render(<VideoSection quote={kongzi} />);
-    await act(async () => fireEvent(screen.getByTestId('video-thumbnail'), 'error'));
+    await act(async () => fireEvent(screen.getByTestId('video-thumbnail'), 'error', { nativeEvent: { error: 'HTTP 404' } }));
     expectSearchFallback('孔子 生涯');
   });
 

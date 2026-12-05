@@ -74,7 +74,6 @@ function VideoCard({
               width={width}
               height={Math.round((width * 9) / 16)}
               play
-              forceAndroidAutoplay
               onError={(e: string) => {
                 if (__DEV__) console.info('[video] 再生できませんでした', e);
                 onFail();
@@ -94,7 +93,10 @@ function VideoCard({
               source={{ uri: youtubeThumbnailUrl(videoId) }}
               style={styles.fill}
               resizeMode="cover"
-              onError={onFail}
+              onError={(e) => {
+                if (__DEV__) console.info('[video] サムネイルを読み込めませんでした', e.nativeEvent.error);
+                onFail();
+              }}
               testID="video-thumbnail"
             />
             <View style={styles.playOverlay} pointerEvents="none">
