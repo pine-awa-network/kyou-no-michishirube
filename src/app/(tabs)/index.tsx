@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AdBannerPlaceholder } from '../../components/AdBannerPlaceholder';
+import { AdBanner } from '../../components/AdBanner';
 import { DevDateBar } from '../../components/DevDateBar';
 import { EpisodeDateRow, QuoteDetail } from '../../components/quote/QuoteDetail';
 import { Section, sectionText } from '../../components/quote/Section';
@@ -54,8 +54,8 @@ export default function TodayScreen() {
         )}
       </ScrollView>
 
-      {/* 広告バナーの仮枠（タブの上に固定） */}
-      <AdBannerPlaceholder />
+      {/* 広告バナー（タブの上に固定） */}
+      <AdBanner />
     </SafeAreaView>
   );
 }

@@ -11,6 +11,7 @@ import { NotoSerifJP_500Medium } from '@expo-google-fonts/noto-serif-jp/500Mediu
 import { NotoSerifJP_700Bold } from '@expo-google-fonts/noto-serif-jp/700Bold';
 
 import { ToastHost } from '../components/ToastHost';
+import { initAds } from '../lib/ads';
 import { loadFavorites } from '../lib/favorites';
 import { useNotificationBootstrap } from '../lib/notificationController';
 import { loadSettings } from '../lib/settings';
@@ -26,6 +27,8 @@ export default function RootLayout() {
   useEffect(() => {
     void loadFavorites();
     void loadSettings();
+    // 広告 SDK の初期化（広告の内容の上限などを設定してから）
+    void initAds();
   }, []);
 
   // 毎朝のお知らせの予約と、通知を押した時の画面遷移

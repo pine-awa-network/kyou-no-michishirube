@@ -46,7 +46,6 @@ describe('今日の画面', () => {
     expect(screen.getByText('おすすめの関連動画')).toBeTruthy();
     expect(screen.getByText('YouTubeで他の動画も探す（孔子 生涯）')).toBeTruthy();
     expect(screen.getByText('失敗した時')).toBeTruthy();
-    expect(screen.getByText('広告バナー')).toBeTruthy();
   });
 
   it('第2回（12/2）: video_url がないので検索ボタンと注記', async () => {

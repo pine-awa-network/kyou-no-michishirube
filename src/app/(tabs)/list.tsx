@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AdBanner } from '../../components/AdBanner';
 import { DevDateBar } from '../../components/DevDateBar';
 import { EpisodeCard } from '../../components/EpisodeCard';
 import { CATEGORY_FILTERS, filterByCategory, searchDeliveredQuotes } from '../../lib/archive';
@@ -169,6 +170,7 @@ export default function ListScreen() {
         }
         ListFooterComponent={pastMonthsSection}
       />
+      <AdBanner />
     </SafeAreaView>
   );
 }

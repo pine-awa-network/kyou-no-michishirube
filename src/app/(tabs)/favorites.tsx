@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AdBanner } from '../../components/AdBanner';
 import { FavoriteCard } from '../../components/FavoriteCard';
 import { findPerson } from '../../lib/content';
 import { removeFavorite, useFavorites } from '../../lib/favorites';
@@ -58,6 +59,7 @@ export default function FavoritesScreen() {
           </Text>
         }
       />
+      <AdBanner />
     </SafeAreaView>
   );
 }

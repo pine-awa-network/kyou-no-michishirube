@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AdBanner } from '../../components/AdBanner';
 import { EpisodeCard } from '../../components/EpisodeCard';
 import { CATEGORY_FILTERS, filterByCategory } from '../../lib/archive';
 import { findPerson } from '../../lib/content';
@@ -55,6 +56,7 @@ export default function ArchiveMonthScreen() {
           />
         )}
       />
+      <AdBanner />
     </SafeAreaView>
   );
 }

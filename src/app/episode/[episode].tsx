@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AdBannerPlaceholder } from '../../components/AdBannerPlaceholder';
+import { AdBanner } from '../../components/AdBanner';
 import { EpisodeDateRow, QuoteDetail } from '../../components/quote/QuoteDetail';
 import { Section, sectionText } from '../../components/quote/Section';
 import { findPerson } from '../../lib/content';
@@ -45,7 +45,7 @@ export default function EpisodeScreen() {
           </Section>
         )}
       </ScrollView>
-      <AdBannerPlaceholder />
+      <AdBanner />
     </SafeAreaView>
   );
 }

@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AdBanner } from '../../components/AdBanner';
 import { MOOD_TAG_GROUPS } from '../../constants/moodTags';
 import { openMoodTag } from '../../lib/navigation';
 import { colors, fonts, radius, spacing } from '../../theme';
@@ -37,6 +38,7 @@ export default function MoodScreen() {
 
         <Text style={styles.note}>※ 試験導入中の機能です</Text>
       </ScrollView>
+      <AdBanner />
     </SafeAreaView>
   );
 }

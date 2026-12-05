@@ -1,0 +1,6 @@
+{
+  "//": "AdMob の ID はこのファイルだけで管理する（app.config.js と src/lib/ads.ts が読む）。いまは Google 公式のテスト用 ID。本番では androidAppId と androidBannerUnitId を本番の値に差し替える（androidAppId を変えたらネイティブビルドが必要）。androidBannerUnitId が null の間は TestIds.BANNER を使う。開発ビルド（__DEV__）は常に TestIds.BANNER。",
+  "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+  "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+  "androidBannerUnitId": null
+}
