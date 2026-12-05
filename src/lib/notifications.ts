@@ -197,6 +197,32 @@ export function syncDailyNotifications(opts: {
   return next;
 }
 
+/**
+ * 開発ビルド専用: 数秒後に、毎朝のお知らせと同じチャンネル・同じ内容（今日の回）の通知を1件出す。
+ * 通知を押した時の動き（今日の画面が開くか）を、指定時刻を待たずに確かめるためのもの。
+ */
+export async function scheduleTestNotification(seconds = 10, now: Date = new Date()): Promise<boolean> {
+  if (!__DEV__) return false;
+  const state = await ensurePermission(true);
+  if (state !== 'granted') return false;
+  const channelId = await ensureChannel();
+  const entry = getTodayEntry(getDeliverableQuotes(), now, getDeliveryStartDate());
+  if (!entry) return false;
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: NOTIFICATION_TITLE,
+      body: notificationBody(entry.item, findPerson(entry.item.person_id)),
+      data: { url: '/', date: dayNumberToDate(jstDayNumber(now)) },
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: now.getTime() + seconds * 1000,
+      ...(channelId ? { channelId } : {}),
+    },
+  });
+  return true;
+}
+
 /** テスト用 */
 export function __resetNotificationStateForTest() {
   permission = 'unknown';

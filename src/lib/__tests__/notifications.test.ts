@@ -8,6 +8,7 @@ import {
   buildNotificationSchedule,
   NOTIFICATION_CHANNEL_ID,
   notificationBody,
+  scheduleTestNotification,
   syncDailyNotifications,
   truncateText,
 } from '../notifications';
@@ -199,5 +200,30 @@ describe('syncDailyNotifications（予約し直し）', () => {
     expect(N.requestPermissionsAsync).toHaveBeenCalledTimes(1);
     expect(result.permission).toBe('granted');
     expect(result.scheduled).toBe(30);
+  });
+});
+
+describe('scheduleTestNotification（開発用のテスト通知）', () => {
+  beforeEach(() => {
+    __resetNotificationStateForTest();
+    jest.clearAllMocks();
+  });
+
+  it('毎朝のお知らせと同じチャンネル・同じ内容（今日の回）・同じ押した時の画面で、指定秒数後に出す', async () => {
+    const now = new Date('2026-12-01T03:00:00Z'); // 日本時間 12/1 正午 → 第1回（孔子）
+    await expect(scheduleTestNotification(10, now)).resolves.toBe(true);
+    expect(N.cancelAllScheduledNotificationsAsync).not.toHaveBeenCalled(); // 毎朝の予約は消さない
+    expect(N.scheduleNotificationAsync).toHaveBeenCalledWith({
+      content: {
+        title: '今日の道しるべ',
+        body: '過ちて改めざる、是を過ちと謂う ── 孔子',
+        data: { url: '/', date: '2026-12-01' },
+      },
+      trigger: {
+        type: 'date',
+        date: now.getTime() + 10_000,
+        ...(Platform.OS === 'android' ? { channelId: NOTIFICATION_CHANNEL_ID } : {}),
+      },
+    });
   });
 });

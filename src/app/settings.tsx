@@ -7,8 +7,9 @@ import { Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, Vie
 
 import { LINKS } from '../constants/links';
 import { setNotificationsEnabled, setNotifyTime } from '../lib/notificationController';
-import { useNotificationPermission } from '../lib/notifications';
+import { scheduleTestNotification, useNotificationPermission } from '../lib/notifications';
 import { formatTime, TEXT_SCALE_OPTIONS, updateSettings, useSettings } from '../lib/settings';
+import { showToast } from '../lib/toast';
 import { colors, fonts, MIN_TOUCH_HEIGHT, radius, spacing } from '../theme';
 
 /**
@@ -87,6 +88,18 @@ export default function SettingsScreen() {
             display="spinner"
             onValueChange={(_e, date) => onPickTime(date)}
           />
+        )}
+        {__DEV__ && (
+          <Row
+            border
+            onPress={() =>
+              void scheduleTestNotification(10).then((ok) =>
+                showToast(ok ? '10秒後にテスト通知を出します' : 'テスト通知を出せませんでした'),
+              )
+            }
+          >
+            <Text style={styles.rowLabel}>開発用：10秒後にテスト通知</Text>
+          </Row>
         )}
       </Group>
 
