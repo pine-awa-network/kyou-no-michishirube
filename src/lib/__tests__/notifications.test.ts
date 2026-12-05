@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
 
 import type { Person, Quote } from '../../types';
 import { findPerson } from '../content';
@@ -125,7 +126,22 @@ describe('syncDailyNotifications（予約し直し）', () => {
     jest.clearAllMocks();
   });
 
+  const setOS = (os: 'ios' | 'android') => {
+    Object.defineProperty(Platform, 'OS', { get: () => os, configurable: true });
+  };
+  afterEach(() => setOS('ios'));
+
+  it('Android: チャンネルを作れなかった時は既定のチャンネルで予約する', async () => {
+    setOS('android');
+    N.setNotificationChannelAsync.mockRejectedValueOnce(new Error('Expo Go'));
+    jest.spyOn(console, 'warn').mockImplementationOnce(() => {});
+    const result = await syncDailyNotifications({ enabled: true, hour: 7, minute: 0 });
+    expect(result.scheduled).toBe(30);
+    expect(N.scheduleNotificationAsync.mock.calls[0]![0].trigger).not.toHaveProperty('channelId');
+  });
+
   it('オン: 全部取り消してから30件を日時指定で予約', async () => {
+    setOS('android');
     const result = await syncDailyNotifications({
       enabled: true,
       hour: 7,
