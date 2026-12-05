@@ -1,0 +1,91 @@
+import personsJson from '../../assets/data/persons.json';
+import quotesJson from '../../assets/data/quotes.json';
+import {
+  PERSON_CATEGORIES,
+  QUOTE_STATUSES,
+  VERIFICATIONS,
+  type Person,
+  type Quote,
+  type QuoteStatus,
+} from '../types';
+
+/**
+ * 同梱 JSON を型付きで読み込む。
+ * JSON の import は文字列リテラルの型が string に広がるため、列挙値・必須項目を実行時に確かめてから Quote / Person として扱う。
+ * データの誤りは起動直後に分かるよう例外にする（同梱データなのでユーザー環境で起きるのは開発者の入力ミスのみ）。
+ */
+
+function fail(message: string): never {
+  throw new Error(`[content] ${message}`);
+}
+
+function isOneOf<T extends string>(list: readonly T[], value: unknown): value is T {
+  return typeof value === 'string' && (list as readonly string[]).includes(value);
+}
+
+export function parseQuotes(raw: unknown): Quote[] {
+  if (!Array.isArray(raw)) fail('quotes.json は配列である必要があります');
+  const quotes = raw.map((q: Record<string, unknown>, i): Quote => {
+    const where = `quotes[${i}]`;
+    for (const key of [
+      'text',
+      'background',
+      'trivia',
+      'proverb',
+      'proverb_meaning',
+      'source',
+      'video_query',
+    ]) {
+      if (typeof q[key] !== 'string' || q[key] === '') fail(`${where}.${key} が空です`);
+    }
+    if (!Number.isInteger(q.id)) fail(`${where}.id は整数にしてください`);
+    if (!Number.isInteger(q.person_id)) fail(`${where}.person_id は整数にしてください`);
+    if (!Array.isArray(q.mood_tags) || !q.mood_tags.every((t) => typeof t === 'string')) {
+      fail(`${where}.mood_tags は文字列の配列にしてください`);
+    }
+    if (!isOneOf(VERIFICATIONS, q.verification)) fail(`${where}.verification が不正です`);
+    if (!isOneOf(QUOTE_STATUSES, q.status)) fail(`${where}.status が不正です`);
+    return q as unknown as Quote;
+  });
+  const sorted = [...quotes].sort((a, b) => a.id - b.id);
+  sorted.forEach((q, i) => {
+    if (q.id !== i + 1) fail(`quotes の id は 1 からの連番にしてください（${i + 1} がありません）`);
+  });
+  return sorted;
+}
+
+export function parsePersons(raw: unknown): Person[] {
+  if (!Array.isArray(raw)) fail('persons.json は配列である必要があります');
+  return raw.map((p: Record<string, unknown>, i): Person => {
+    const where = `persons[${i}]`;
+    if (!Number.isInteger(p.id)) fail(`${where}.id は整数にしてください`);
+    for (const key of ['name', 'years', 'title', 'profile']) {
+      if (typeof p[key] !== 'string' || p[key] === '') fail(`${where}.${key} が空です`);
+    }
+    if (!isOneOf(PERSON_CATEGORIES, p.category)) fail(`${where}.category が不正です`);
+    return p as unknown as Person;
+  });
+}
+
+export const allQuotes: Quote[] = parseQuotes(quotesJson);
+export const allPersons: Person[] = parsePersons(personsJson);
+
+/**
+ * 配信対象にする status。
+ * 本番は「公開」のみ。開発中は確認用に「確認済み」も含める（「下書き」は常に除外）。
+ */
+export function deliverableStatuses(isDev: boolean): readonly QuoteStatus[] {
+  return isDev ? ['確認済み', '公開'] : ['公開'];
+}
+
+/**
+ * 配信対象の言葉（id 順）。配信の回はこの並びの位置で決まる。
+ */
+export function getDeliverableQuotes(isDev: boolean = __DEV__): Quote[] {
+  const statuses = deliverableStatuses(isDev);
+  return allQuotes.filter((q) => statuses.includes(q.status));
+}
+
+export function findPerson(personId: number): Person | undefined {
+  return allPersons.find((p) => p.id === personId);
+}
