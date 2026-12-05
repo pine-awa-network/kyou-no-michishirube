@@ -1,15 +1,20 @@
 {
   "expo": {
-    "name": "kyou-no-michishirube",
+    "name": "今日の道しるべ",
     "slug": "kyou-no-michishirube",
+    "owner": "pa-network",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "scheme": "kyounomichishirube",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#F3F5F7",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "net.panetwork.kyounomichishirube"
     },
     "android": {
+      "package": "net.panetwork.kyounomichishirube",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -20,6 +25,13 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
