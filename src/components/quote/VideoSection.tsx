@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { openYoutubeSearch } from '../../lib/youtube';
-import { colors, fonts, MIN_TOUCH_HEIGHT, radius, spacing } from '../../theme';
+import { colors, MIN_TOUCH_HEIGHT, radius, spacing } from '../../theme';
 import type { Quote } from '../../types';
 import { Section, sectionText } from './Section';
 

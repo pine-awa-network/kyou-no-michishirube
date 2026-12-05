@@ -1,32 +1,26 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ActionButtons } from '../../components/today/ActionButtons';
-import { AdBannerPlaceholder } from '../../components/today/AdBannerPlaceholder';
-import { DevDateBar } from '../../components/today/DevDateBar';
-import { PersonSection } from '../../components/today/PersonSection';
-import { QuoteCard } from '../../components/today/QuoteCard';
-import { Section, sectionText } from '../../components/today/Section';
-import { VideoSection } from '../../components/today/VideoSection';
-import { findPerson, getDeliverableQuotes } from '../../lib/content';
-import { formatJstDate, getTodayEntry } from '../../lib/delivery';
-import { useNow } from '../../lib/devDate';
-import { colors, fonts, MIN_TOUCH_HEIGHT, radius, spacing } from '../../theme';
+import { AdBannerPlaceholder } from '../../components/AdBannerPlaceholder';
+import { DevDateBar } from '../../components/DevDateBar';
+import { EpisodeDateRow, QuoteDetail } from '../../components/quote/QuoteDetail';
+import { Section, sectionText } from '../../components/quote/Section';
+import { findPerson } from '../../lib/content';
+import { formatJstDate } from '../../lib/delivery';
+import { useDelivery } from '../../lib/useDelivery';
+import { colors, fonts, MIN_TOUCH_HEIGHT, spacing } from '../../theme';
 
 export default function TodayScreen() {
-  const now = useNow();
-  const quotes = useMemo(() => getDeliverableQuotes(), []);
-  const entry = getTodayEntry(quotes, now);
+  const { now, todayEntry: entry, deliveredIds } = useDelivery();
   const quote = entry?.item;
   const person = quote ? findPerson(quote.person_id) : undefined;
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        {/* 1. ヘッダー */}
+        {/* ヘッダー */}
         <View style={styles.header}>
           <View style={styles.headerText}>
             <Text style={styles.appName} accessibilityRole="header">
@@ -47,51 +41,11 @@ export default function TodayScreen() {
 
         <DevDateBar now={now} />
 
-        {/* 2. 日付と回 */}
-        <View style={styles.dateRow}>
-          <Text style={styles.date}>{formatJstDate(now)}</Text>
-          {entry && (
-            <View style={styles.episodeBadge}>
-              <Text style={styles.episodeText}>第{entry.episode}回</Text>
-            </View>
-          )}
-        </View>
-
-        {quote ? (
+        {entry && quote ? (
           <>
-            {/* 3. 言葉カード */}
-            <QuoteCard quote={quote} person={person} />
-            {/* 4. 保存／コピー／共有 */}
-            <ActionButtons />
-            {/* 5. 言葉の背景 */}
-            <Section title="言葉の背景">
-              <Text style={sectionText.body}>{quote.background}</Text>
-            </Section>
-            {/* 6. うんちく */}
-            <Section title="うんちく">
-              <Text style={sectionText.body}>{quote.trivia}</Text>
-            </Section>
-            {/* 7. 関連動画 */}
-            <VideoSection quote={quote} />
-            {/* 8. 関連することわざ */}
-            <Section title="関連することわざ">
-              <Text style={styles.proverb}>{quote.proverb}</Text>
-              <Text style={sectionText.sub}>{quote.proverb_meaning}</Text>
-            </Section>
-            {/* 9. 人物紹介 */}
-            {person && <PersonSection person={person} />}
-            {/* 10. こんな時に */}
-            {quote.mood_tags.length > 0 && (
-              <Section title="こんな時に">
-                <View style={styles.chips}>
-                  {quote.mood_tags.map((tag) => (
-                    <View key={tag} style={styles.chip}>
-                      <Text style={styles.chipText}>{tag}</Text>
-                    </View>
-                  ))}
-                </View>
-              </Section>
-            )}
+            {/* 日付と回 */}
+            <EpisodeDateRow dateLabel={formatJstDate(now)} episode={entry.episode} />
+            <QuoteDetail quote={quote} person={person} deliveredIds={deliveredIds} />
           </>
         ) : (
           <Section title="準備中">
@@ -100,7 +54,7 @@ export default function TodayScreen() {
         )}
       </ScrollView>
 
-      {/* 11. 広告バナーの仮枠（タブの上に固定） */}
+      {/* 広告バナーの仮枠（タブの上に固定） */}
       <AdBannerPlaceholder />
     </SafeAreaView>
   );
@@ -124,25 +78,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  date: { fontWeight: '700', fontSize: 16, color: colors.text },
-  episodeBadge: {
-    backgroundColor: colors.selected,
-    borderRadius: radius.badge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 3,
-  },
-  episodeText: { fontWeight: '700', fontSize: 12, color: colors.onAccent },
-  proverb: { fontFamily: fonts.serif, fontSize: 19, lineHeight: 30, color: colors.text },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: {
-    minHeight: 36,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.chip,
-    borderWidth: 1,
-    borderColor: colors.accent,
-    backgroundColor: colors.quoteCard,
-  },
-  chipText: { fontSize: 13, color: colors.accent },
 });

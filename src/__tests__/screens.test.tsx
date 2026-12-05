@@ -1,0 +1,214 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+
+import FavoritesScreen from '../app/(tabs)/favorites';
+import ListScreen from '../app/(tabs)/list';
+import ArchiveMonthScreen from '../app/archive/[month]';
+import EpisodeScreen from '../app/episode/[episode]';
+import { __resetDevOverridesForTest, toggleDevStartDate } from '../lib/devDate';
+import {
+  __resetFavoritesMemoryForTest,
+  FAVORITES_STORAGE_KEY,
+  loadFavorites,
+} from '../lib/favorites';
+
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+  useLocalSearchParams: jest.fn(() => ({})),
+  Stack: { Screen: () => null },
+}));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+
+const push = jest.mocked(router.push);
+const params = jest.mocked(useLocalSearchParams);
+
+function setJstNoon(ymd: string) {
+  jest.setSystemTime(new Date(`${ymd}T03:00:00Z`));
+}
+
+/** 端末に保存済みのお気に入りを用意する（新しい順） */
+async function seedFavorites(items: { id: number; savedAt: number }[]) {
+  await AsyncStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify({ version: 1, items }));
+  __resetFavoritesMemoryForTest();
+  await loadFavorites();
+}
+
+beforeEach(async () => {
+  jest.useFakeTimers();
+  await AsyncStorage.clear();
+  __resetFavoritesMemoryForTest();
+  __resetDevOverridesForTest();
+  push.mockClear();
+  params.mockReturnValue({});
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+describe('お気に入り画面', () => {
+  it('0件のときは案内と注記を出す', async () => {
+    setJstNoon('2026-12-05');
+    await render(<FavoritesScreen />);
+    await act(async () => {});
+
+    expect(screen.getByText('お気に入り')).toBeTruthy();
+    expect(screen.getByText('0件')).toBeTruthy();
+    expect(screen.getByText('気に入った言葉を保存すると、ここに並びます')).toBeTruthy();
+    expect(
+      screen.getByText('お気に入りはこの端末に保存されます。機種変更すると引き継がれません。'),
+    ).toBeTruthy();
+  });
+
+  it('新しく登録した順に「人物名　第◯回」で並び、押すと詳細、アイコンで解除', async () => {
+    setJstNoon('2026-12-05');
+    await seedFavorites([
+      { id: 3, savedAt: 3000 },
+      { id: 1, savedAt: 1000 },
+    ]);
+    await render(<FavoritesScreen />);
+
+    expect(screen.getByText('2件')).toBeTruthy();
+    const texts = screen.getAllByText(/謂う|云えり/).map((n) => n.props.children);
+    expect(texts).toEqual([
+      '天は人の上に人を造らず人の下に人を造らずと云えり',
+      '過ちて改めざる、是を過ちと謂う',
+    ]);
+    expect(screen.getByText('福沢諭吉　第3回')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('過ちて改めざる、是を過ちと謂う'));
+    expect(push).toHaveBeenCalledWith({ pathname: '/episode/[episode]', params: { episode: '1' } });
+
+    await fireEvent.press(screen.getAllByLabelText('保存を解除')[0]!);
+    expect(screen.getByText('1件')).toBeTruthy();
+    expect(screen.queryByText('福沢諭吉　第3回')).toBeNull();
+  });
+
+  it('配信済みでない回は表示しない', async () => {
+    setJstNoon('2026-12-01'); // 第1回だけが配信済み
+    await seedFavorites([
+      { id: 2, savedAt: 2000 },
+      { id: 1, savedAt: 1000 },
+    ]);
+    await render(<FavoritesScreen />);
+    expect(screen.getByText('1件')).toBeTruthy();
+    expect(screen.queryByText('千日の稽古を鍛とし、万日の稽古を錬とす')).toBeNull();
+  });
+});
+
+describe('一覧画面', () => {
+  it('今月の回を新しい順に出し、今日の回は「第◯回・今日」', async () => {
+    setJstNoon('2026-12-03');
+    await render(<ListScreen />);
+
+    expect(screen.getByText('これまでの言葉')).toBeTruthy();
+    expect(screen.getByText('今月（2026年12月）')).toBeTruthy();
+    expect(screen.getByText('第3回・今日')).toBeTruthy();
+    expect(screen.getByText('第2回')).toBeTruthy();
+    expect(screen.getByText('第1回')).toBeTruthy();
+    // 未来の回（12/4 以降）は出ない
+    expect(screen.queryByText('12月4日（金）')).toBeNull();
+    expect(screen.getByText('過去の月はまだありません。')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('第2回'));
+    expect(push).toHaveBeenCalledWith({
+      pathname: '/episode/[episode]',
+      params: { episode: '2', date: '2026-12-02' },
+    });
+  });
+
+  it('開始日を 9/1 にずらすと、過去の月が直近3か月分→「もっと前の月を見る」で全部', async () => {
+    setJstNoon('2027-01-10');
+    toggleDevStartDate();
+    await render(<ListScreen />);
+
+    expect(screen.getByText('今月（2027年1月）')).toBeTruthy();
+    expect(screen.getByLabelText('2026年12月、31件')).toBeTruthy();
+    expect(screen.getByLabelText('2026年11月、30件')).toBeTruthy();
+    expect(screen.getByLabelText('2026年10月、31件')).toBeTruthy();
+    expect(screen.queryByText('2026年9月')).toBeNull();
+
+    await fireEvent.press(screen.getByText('もっと前の月を見る'));
+    expect(screen.getByText('2026年9月')).toBeTruthy();
+    expect(screen.queryByText('もっと前の月を見る')).toBeNull();
+
+    await fireEvent.press(screen.getByText('2026年11月'));
+    expect(push).toHaveBeenCalledWith({ pathname: '/archive/[month]', params: { month: '2026-11' } });
+  });
+
+  it('検索中は月別表示の代わりに検索結果（全期間・重複なし）', async () => {
+    setJstNoon('2026-12-05');
+    toggleDevStartDate();
+    await render(<ListScreen />);
+
+    await fireEvent.changeText(screen.getByLabelText('人物名・キーワードで探す（全期間）'), '五輪書');
+    expect(screen.getByText('検索結果　1件')).toBeTruthy();
+    expect(screen.queryByText('今月（2026年12月）')).toBeNull();
+    expect(screen.getByText('千日の稽古を鍛とし、万日の稽古を錬とす')).toBeTruthy();
+
+    await fireEvent.changeText(screen.getByLabelText('人物名・キーワードで探す（全期間）'), 'ありえない語');
+    expect(screen.getByText('見つかりませんでした。')).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('検索語を消す'));
+    expect(screen.getByText('今月（2026年12月）')).toBeTruthy();
+  });
+
+  it('カテゴリを選ぶと絞り込まれ、選択中のチップが切り替わる', async () => {
+    setJstNoon('2026-12-03');
+    await render(<ListScreen />);
+
+    await fireEvent.press(screen.getByText('経営者'));
+    expect(screen.getByText('今月の言葉はまだありません。')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '経営者', selected: true })).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('偉人・思想家'));
+    expect(screen.getByText('第3回・今日')).toBeTruthy();
+  });
+});
+
+describe('詳細画面', () => {
+  it('配信済みの回を今日の画面と同じ構成で表示する（日付つき）', async () => {
+    setJstNoon('2026-12-05');
+    params.mockReturnValue({ episode: '3', date: '2026-12-03' });
+    await render(<EpisodeScreen />);
+
+    expect(screen.getByText('12月3日（木）')).toBeTruthy();
+    expect(screen.getByText('第3回')).toBeTruthy();
+    expect(screen.getByText('天は人の上に人を造らず人の下に人を造らずと云えり')).toBeTruthy();
+    for (const title of ['言葉の背景', 'うんちく', '関連することわざ', '人物紹介', 'こんな時に']) {
+      expect(screen.getByText(title)).toBeTruthy();
+    }
+    expect(screen.getByText('保存')).toBeTruthy();
+  });
+
+  it('未来の回は表示しない', async () => {
+    setJstNoon('2026-12-01');
+    params.mockReturnValue({ episode: '3' });
+    await render(<EpisodeScreen />);
+    expect(screen.getByText('この回はまだ配信されていません。')).toBeTruthy();
+    expect(screen.queryByText('天は人の上に人を造らず人の下に人を造らずと云えり')).toBeNull();
+  });
+
+  it('配信記録にない日付は表示しない（回だけ出す）', async () => {
+    setJstNoon('2026-12-05');
+    params.mockReturnValue({ episode: '3', date: '2026-12-04' }); // 12/4 は第1回
+    await render(<EpisodeScreen />);
+    expect(screen.queryByText('12月4日（金）')).toBeNull();
+    expect(screen.getByText('第3回')).toBeTruthy();
+  });
+});
+
+describe('過去の月の画面', () => {
+  it('その月の回を新しい順に出す', async () => {
+    setJstNoon('2026-12-05');
+    toggleDevStartDate();
+    params.mockReturnValue({ month: '2026-11' });
+    await render(<ArchiveMonthScreen />);
+
+    expect(screen.getByText('30件')).toBeTruthy();
+    const cards = screen.getAllByRole('button');
+    expect(within(cards[0]!).getByText('11月30日（月）')).toBeTruthy();
+    expect(within(cards[cards.length - 1]!).getByText('11月1日（日）')).toBeTruthy();
+  });
+});

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts } from '../../theme';
+import { colors } from '../theme';
 
 /** 広告バナーの仮枠（高さ50）。広告 SDK の組み込みは次回以降 */
 export function AdBannerPlaceholder() {

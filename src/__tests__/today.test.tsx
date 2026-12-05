@@ -1,6 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import * as Clipboard from 'expo-clipboard';
 
 import TodayScreen from '../app/(tabs)/index';
+import { ToastHost } from '../components/ToastHost';
+import { __resetDevOverridesForTest } from '../lib/devDate';
+import { __resetFavoritesMemoryForTest, FAVORITES_STORAGE_KEY } from '../lib/favorites';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
@@ -10,8 +15,13 @@ function setJstNoon(ymd: string) {
   jest.setSystemTime(new Date(`${ymd}T03:00:00Z`));
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   jest.useFakeTimers();
+  await AsyncStorage.clear();
+  __resetFavoritesMemoryForTest();
+  // 前のテストの画面は片付け済みなので act で包まなくてよい
+  __resetDevOverridesForTest();
+  jest.mocked(Clipboard.setStringAsync).mockClear();
 });
 
 afterEach(() => {
@@ -75,14 +85,45 @@ describe('今日の画面', () => {
     await render(<TodayScreen />);
     expect(screen.getByText('第1回')).toBeTruthy();
 
-    await act(async () => {
-      fireEvent.press(screen.getByText('翌日 ▶'));
-    });
+    await fireEvent.press(screen.getByText('翌日 ▶'));
     expect(screen.getByText('第2回')).toBeTruthy();
 
-    await act(async () => {
-      fireEvent.press(screen.getByText('今日'));
-    });
+    await fireEvent.press(screen.getByText('今日'));
     expect(screen.getByText('第1回')).toBeTruthy();
+  });
+});
+
+describe('保存とコピー', () => {
+  it('保存を押すと「保存済み」になり、もう一度押すと戻る。端末に保存される', async () => {
+    setJstNoon('2026-12-02');
+    await render(<TodayScreen />);
+
+    await fireEvent.press(screen.getByText('保存'));
+    expect(screen.getByText('保存済み')).toBeTruthy();
+    const saved = JSON.parse((await AsyncStorage.getItem(FAVORITES_STORAGE_KEY))!);
+    expect(saved.items.map((f: { id: number }) => f.id)).toEqual([2]);
+
+    await fireEvent.press(screen.getByText('保存済み'));
+    expect(screen.getByText('保存')).toBeTruthy();
+  });
+
+  it('コピーを押すと「言葉 ── 人物名」をコピーし「コピーしました」と出る', async () => {
+    setJstNoon('2026-12-01');
+    await render(
+      <>
+        <TodayScreen />
+        <ToastHost />
+      </>,
+    );
+
+    await fireEvent.press(screen.getByText('コピー'));
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith('過ちて改めざる、是を過ちと謂う ── 孔子');
+    expect(screen.getByText('コピーしました')).toBeTruthy();
+
+    // 少し経つと消える
+    await act(async () => {
+      jest.advanceTimersByTime(2500);
+    });
+    expect(screen.queryByText('コピーしました')).toBeNull();
   });
 });

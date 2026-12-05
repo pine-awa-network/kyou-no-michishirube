@@ -1,0 +1,102 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+import { colors, fonts, radius, spacing } from '../../theme';
+import type { Person, Quote } from '../../types';
+import { ActionButtons } from './ActionButtons';
+import { PersonSection } from './PersonSection';
+import { QuoteCard } from './QuoteCard';
+import { Section, sectionText } from './Section';
+import { VideoSection } from './VideoSection';
+
+/** 日付と「第◯回」バッジ（日付がない場合はバッジだけ） */
+export function EpisodeDateRow({
+  dateLabel,
+  episode,
+}: {
+  dateLabel?: string;
+  episode: number;
+}) {
+  return (
+    <View style={styles.dateRow}>
+      {dateLabel ? <Text style={styles.date}>{dateLabel}</Text> : null}
+      <View style={styles.episodeBadge}>
+        <Text style={styles.episodeText}>第{episode}回</Text>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * 1回分の本体（言葉カード〜こんな時に）。今日の画面と詳細画面で共通に使う。
+ */
+export function QuoteDetail({
+  quote,
+  person,
+  deliveredIds,
+}: {
+  quote: Quote;
+  person: Person | undefined;
+  deliveredIds: ReadonlySet<number>;
+}) {
+  return (
+    <>
+      {/* 言葉カード */}
+      <QuoteCard quote={quote} person={person} />
+      {/* 保存／コピー／共有 */}
+      <ActionButtons quote={quote} person={person} deliveredIds={deliveredIds} />
+      {/* 言葉の背景 */}
+      <Section title="言葉の背景">
+        <Text style={sectionText.body}>{quote.background}</Text>
+      </Section>
+      {/* うんちく */}
+      <Section title="うんちく">
+        <Text style={sectionText.body}>{quote.trivia}</Text>
+      </Section>
+      {/* 関連動画 */}
+      <VideoSection quote={quote} />
+      {/* 関連することわざ */}
+      <Section title="関連することわざ">
+        <Text style={styles.proverb}>{quote.proverb}</Text>
+        <Text style={sectionText.sub}>{quote.proverb_meaning}</Text>
+      </Section>
+      {/* 人物紹介 */}
+      {person && <PersonSection person={person} />}
+      {/* こんな時に */}
+      {quote.mood_tags.length > 0 && (
+        <Section title="こんな時に">
+          <View style={styles.chips}>
+            {quote.mood_tags.map((tag) => (
+              <View key={tag} style={styles.chip}>
+                <Text style={styles.chipText}>{tag}</Text>
+              </View>
+            ))}
+          </View>
+        </Section>
+      )}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  date: { fontWeight: '700', fontSize: 16, color: colors.text },
+  episodeBadge: {
+    backgroundColor: colors.selected,
+    borderRadius: radius.badge,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 3,
+  },
+  episodeText: { fontWeight: '700', fontSize: 12, color: colors.onAccent },
+  proverb: { fontFamily: fonts.serif, fontSize: 19, lineHeight: 30, color: colors.text },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.chip,
+    borderWidth: 1,
+    borderColor: colors.accent,
+    backgroundColor: colors.quoteCard,
+  },
+  chipText: { fontSize: 13, color: colors.accent },
+});

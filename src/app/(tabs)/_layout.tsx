@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
 
-import { colors, fonts } from '../../theme';
+import { colors } from '../../theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 

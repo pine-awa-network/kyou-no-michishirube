@@ -1,6 +1,7 @@
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -9,6 +10,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NotoSerifJP_500Medium } from '@expo-google-fonts/noto-serif-jp/500Medium';
 import { NotoSerifJP_700Bold } from '@expo-google-fonts/noto-serif-jp/700Bold';
 
+import { ToastHost } from '../components/ToastHost';
+import { loadFavorites } from '../lib/favorites';
 import { colors, fonts } from '../theme';
 
 export default function RootLayout() {
@@ -16,6 +19,11 @@ export default function RootLayout() {
     [fonts.serif]: NotoSerifJP_500Medium,
     [fonts.serifBold]: NotoSerifJP_700Bold,
   });
+
+  // お気に入りはフォントと並行して先に読み込んでおく（保存ボタンの表示がちらつかないように）
+  useEffect(() => {
+    void loadFavorites();
+  }, []);
 
   // フォントの読み込み中は背景色だけを出す。失敗時は端末標準フォントで表示を続ける
   if (!loaded && !error) {
@@ -36,7 +44,10 @@ export default function RootLayout() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="settings" options={{ title: '設定' }} />
+        <Stack.Screen name="episode/[episode]" options={{ title: '' }} />
+        <Stack.Screen name="archive/[month]" options={{ title: '' }} />
       </Stack>
+      <ToastHost />
     </SafeAreaProvider>
   );
 }

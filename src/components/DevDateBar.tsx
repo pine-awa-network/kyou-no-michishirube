@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { formatDateLabel, formatJstDate } from '../../lib/delivery';
+import { formatDateLabel, formatJstDate } from '../lib/delivery';
 import {
   DEV_ALT_START_DATE,
   isDevDateOverrideEnabled,
@@ -9,8 +9,8 @@ import {
   toggleDevStartDate,
   useDeliveryStartDate,
   useDevOffsetDays,
-} from '../../lib/devDate';
-import { MIN_TOUCH_HEIGHT } from '../../theme';
+} from '../lib/devDate';
+import { MIN_TOUCH_HEIGHT } from '../theme';
 
 /**
  * 開発ビルド専用：日付・配信開始日をずらして表示を確認するためのバー。
