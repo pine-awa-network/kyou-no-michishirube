@@ -123,12 +123,22 @@ async function ensurePermission(ask: boolean): Promise<PermissionState> {
   return state;
 }
 
-async function ensureChannel() {
-  if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNEL_ID, {
-    name: '毎朝のお知らせ',
-    importance: AndroidImportance.DEFAULT,
-  });
+/**
+ * Android の通知チャンネル（端末の設定に「毎朝のお知らせ」として出る）を作る。
+ * 作れなかった時は undefined を返し、既定のチャンネルで予約する（Expo Go では作成に失敗することがある）。
+ */
+async function ensureChannel(): Promise<string | undefined> {
+  if (Platform.OS !== 'android') return undefined;
+  try {
+    await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNEL_ID, {
+      name: '毎朝のお知らせ',
+      importance: AndroidImportance.DEFAULT,
+    });
+    return NOTIFICATION_CHANNEL_ID;
+  } catch (e) {
+    console.warn('通知チャンネルを作れませんでした。既定のチャンネルを使います', e);
+    return undefined;
+  }
 }
 
 // ---- 予約 ----
@@ -156,7 +166,7 @@ export function syncDailyNotifications(opts: {
     }
     const state = await ensurePermission(opts.askPermission ?? false);
     if (state !== 'granted') return { scheduled: 0, permission: state };
-    await ensureChannel();
+    const channelId = await ensureChannel();
     const plans = buildNotificationSchedule({
       quotes: getDeliverableQuotes(),
       findPerson,
@@ -176,7 +186,7 @@ export function syncDailyNotifications(opts: {
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
           date: p.triggerAt,
-          channelId: NOTIFICATION_CHANNEL_ID,
+          ...(channelId ? { channelId } : {}),
         },
       });
     }

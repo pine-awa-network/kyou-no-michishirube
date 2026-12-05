@@ -16,13 +16,24 @@ Notifications.setNotificationHandler({
   }),
 });
 
+/** 通知を押されたら今日の画面を開く（毎朝のお知らせは常に今日の画面） */
+function openFromNotification(response: Notifications.NotificationResponse) {
+  if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+  router.navigate('/');
+  Notifications.clearLastNotificationResponse();
+}
+
 function syncWithCurrentSettings(askPermission = false) {
   const s = getSettings();
+  // 予約に失敗してもアプリの動作は止めない（次に開いた時にやり直す）
   return syncDailyNotifications({
     enabled: s.notificationsEnabled,
     hour: s.notifyHour,
     minute: s.notifyMinute,
     askPermission,
+  }).catch((e: unknown) => {
+    console.warn('通知を予約できませんでした', e);
+    return null;
   });
 }
 
@@ -44,9 +55,11 @@ export function useNotificationBootstrap() {
     const appState = AppState.addEventListener('change', (s) => {
       if (s === 'active') void syncWithCurrentSettings();
     });
-    const response = Notifications.addNotificationResponseReceivedListener(() => {
-      router.navigate('/');
-    });
+    // 通知を押して起動した場合（アプリが閉じていた時）
+    const last = Notifications.getLastNotificationResponse();
+    if (last) openFromNotification(last);
+    // アプリが開いている／裏にある時に押された場合
+    const response = Notifications.addNotificationResponseReceivedListener(openFromNotification);
     return () => {
       appState.remove();
       response.remove();

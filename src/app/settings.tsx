@@ -31,9 +31,8 @@ export default function SettingsScreen() {
         value: timeValue,
         mode: 'time',
         is24Hour: true,
-        onChange: (event, date) => {
-          if (event.type === 'set') onPickTime(date);
-        },
+        // OK を押した時だけ呼ばれる（キャンセル時は onDismiss）
+        onValueChange: (_event, date) => onPickTime(date),
       });
     } else {
       setIosPickerOpen((v) => !v);
@@ -47,7 +46,7 @@ export default function SettingsScreen() {
     <ScrollView style={styles.root} contentContainerStyle={styles.content}>
       <Group title="毎朝のお知らせ">
         <Row>
-          <Text style={styles.rowLabel}>毎朝のお知らせ</Text>
+          <Text style={styles.rowLabel}>お知らせを受け取る</Text>
           <Switch
             accessibilityLabel="毎朝のお知らせ"
             value={notifyOn}
@@ -86,7 +85,7 @@ export default function SettingsScreen() {
             value={timeValue}
             mode="time"
             display="spinner"
-            onChange={(_e, date) => onPickTime(date)}
+            onValueChange={(_e, date) => onPickTime(date)}
           />
         )}
       </Group>
