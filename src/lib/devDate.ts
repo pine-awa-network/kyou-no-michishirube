@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
-import { msUntilNextJstMidnight } from './delivery';
+import { DELIVERY_START_DATE, msUntilNextJstMidnight } from './delivery';
 
 /**
  * 開発ビルド専用の日付上書き。
@@ -42,6 +42,34 @@ export function resetDevDays() {
 
 export function useDevOffsetDays(): number {
   return useSyncExternalStore(subscribe, () => (isDevDateOverrideEnabled ? offsetDays : 0));
+}
+
+/**
+ * 開発ビルド専用：配信開始日を過去にずらす（一覧画面の月別表示を確認するため）。
+ * 2026-09-01 にすると、サンプル3件がループして 9月〜今日まで毎日の回が並ぶ。
+ */
+export const DEV_ALT_START_DATE = '2026-09-01';
+
+let devStartDate: string | null = null;
+
+export function toggleDevStartDate() {
+  if (!isDevDateOverrideEnabled) return;
+  devStartDate = devStartDate ? null : DEV_ALT_START_DATE;
+  emit();
+}
+
+/** 配信開始日。本番では常に DELIVERY_START_DATE */
+export function useDeliveryStartDate(): string {
+  return useSyncExternalStore(subscribe, () =>
+    isDevDateOverrideEnabled && devStartDate ? devStartDate : DELIVERY_START_DATE,
+  );
+}
+
+/** テスト用：開発用の上書きをすべて戻す */
+export function __resetDevOverridesForTest() {
+  offsetDays = 0;
+  devStartDate = null;
+  emit();
 }
 
 /**

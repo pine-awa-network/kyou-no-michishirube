@@ -108,6 +108,82 @@ export function getDeliveredEntries<T>(
   return items.slice(0, count).map((item, i) => ({ episode: i + 1, item }));
 }
 
+/** 日の通し番号 → "YYYY-MM-DD"（日本時間の日付） */
+export function dayNumberToDate(dayNumber: number): string {
+  return new Date(dayNumber * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** いまの日本時間の日付 "YYYY-MM-DD" */
+export function jstDateString(now: Date): string {
+  return dayNumberToDate(jstDayNumber(now));
+}
+
+/** "YYYY-MM-DD" → 例: 12月3日（木） */
+export function formatDateLabel(ymd: string): string {
+  const day = parseDateToDayNumber(ymd);
+  return formatJstDate(new Date(day * DAY_MS - JST_OFFSET_MS));
+}
+
+/** 1日分の配信記録 */
+export type DeliveredDay<T> = DeliveryEntry<T> & {
+  /** 配信日（日本時間 "YYYY-MM-DD"） */
+  date: string;
+};
+
+/**
+ * 開始日から今日までの、1日ごとの配信記録を新しい順に返す（一覧画面の月別表示・検索用）。
+ * ループした回は日付ごとに何度も現れる。未来の日は含まない。
+ * 開始日前は、今日の画面に第1回が出ているため「今日・第1回」の1件だけを返す。
+ */
+export function getDeliveryHistory<T>(
+  items: readonly T[],
+  now: Date,
+  startDate: string = DELIVERY_START_DATE,
+): DeliveredDay<T>[] {
+  if (items.length === 0) return [];
+  const today = jstDayNumber(now);
+  const start = parseDateToDayNumber(startDate);
+  const first = Math.min(start, today);
+  const days: DeliveredDay<T>[] = [];
+  for (let d = today; d >= first; d--) {
+    const index = indexForElapsed(d - start, items.length);
+    const item = items[index];
+    if (item !== undefined) days.push({ episode: index + 1, item, date: dayNumberToDate(d) });
+  }
+  return days;
+}
+
+/** "YYYY-MM-DD" → "YYYY-MM" */
+export function monthKeyOf(ymd: string): string {
+  return ymd.slice(0, 7);
+}
+
+/** "YYYY-MM" → 例: 2026年11月 */
+export function formatMonthLabel(monthKey: string): string {
+  const [y, m] = monthKey.split('-');
+  return `${Number(y)}年${Number(m)}月`;
+}
+
+export type MonthGroup<T> = {
+  /** "YYYY-MM" */
+  key: string;
+  entries: DeliveredDay<T>[];
+};
+
+/**
+ * 配信記録を月（日本時間）ごとにまとめる。入力の並び（新しい順）をそのまま保つ。
+ */
+export function groupByMonth<T>(days: readonly DeliveredDay<T>[]): MonthGroup<T>[] {
+  const groups: MonthGroup<T>[] = [];
+  for (const day of days) {
+    const key = monthKeyOf(day.date);
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) last.entries.push(day);
+    else groups.push({ key, entries: [day] });
+  }
+  return groups;
+}
+
 /** 次の日本時間 0:00 までのミリ秒（日付の切り替え検知用） */
 export function msUntilNextJstMidnight(now: Date): number {
   const next = (jstDayNumber(now) + 1) * DAY_MS - JST_OFFSET_MS;
