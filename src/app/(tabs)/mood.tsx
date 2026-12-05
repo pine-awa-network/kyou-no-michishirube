@@ -1,4 +1,4 @@
-﻿import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MOOD_TAG_GROUPS } from '../../constants/moodTags';

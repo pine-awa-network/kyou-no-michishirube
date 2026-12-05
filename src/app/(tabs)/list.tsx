@@ -1,6 +1,6 @@
-﻿import Ionicons from '@expo/vector-icons/Ionicons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DevDateBar } from '../../components/DevDateBar';
@@ -42,9 +42,8 @@ export default function ListScreen() {
   const pastMonths = groups.filter((g) => g.key < currentMonth);
   const visiblePastMonths = showAllMonths ? pastMonths : pastMonths.slice(0, INITIAL_PAST_MONTHS);
 
-  const renderCard = (day: DeliveredDay<Quote>) => (
+  const renderCard = ({ item: day }: { item: DeliveredDay<Quote> }) => (
     <EpisodeCard
-      key={day.date}
       day={day}
       person={findPerson(day.item.person_id)}
       isToday={day.date === today}
@@ -52,126 +51,132 @@ export default function ListScreen() {
     />
   );
 
+  // 検索欄は ListHeaderComponent に「要素」として渡す（関数で渡すと入力のたびに作り直され、キーボードが閉じる）
+  const header = (
+    <View style={styles.header}>
+      <Text style={styles.title} accessibilityRole="header">
+        これまでの言葉
+      </Text>
+
+      <DevDateBar now={now} />
+
+      {/* 検索欄 */}
+      <View style={styles.searchBox}>
+        <Ionicons name="search" size={18} color={colors.subText} />
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="人物名・キーワードで探す（全期間）"
+          placeholderTextColor={colors.subText}
+          returnKeyType="search"
+          style={styles.searchInput}
+          accessibilityLabel="人物名・キーワードで探す（全期間）"
+        />
+        {query !== '' && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="検索語を消す"
+            onPress={() => setQuery('')}
+            hitSlop={8}
+            style={styles.clear}
+          >
+            <Ionicons name="close-circle" size={20} color={colors.subText} />
+          </Pressable>
+        )}
+      </View>
+
+      {/* カテゴリ絞り込み */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chips}
+        style={styles.chipScroller}
+        keyboardShouldPersistTaps="handled"
+      >
+        {CATEGORY_FILTERS.map((f) => {
+          const selected = f.category === category;
+          return (
+            <Pressable
+              key={f.label}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => setCategory(f.category)}
+              style={[styles.chip, selected && styles.chipSelected]}
+            >
+              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{f.label}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      <Text style={styles.heading}>
+        {searching ? `検索結果　${results.length}件` : `今月（${formatMonthLabel(currentMonth)}）`}
+      </Text>
+    </View>
+  );
+
+  const pastMonthsSection = searching ? undefined : (
+    <View style={styles.footer}>
+      <Text style={[styles.heading, styles.headingSpaced]}>過去の月から選ぶ</Text>
+      {pastMonths.length === 0 ? (
+        <Text style={styles.empty}>過去の月はまだありません。</Text>
+      ) : (
+        <View style={styles.monthList}>
+          {visiblePastMonths.map((g, i) => (
+            <Pressable
+              key={g.key}
+              accessibilityRole="button"
+              accessibilityLabel={`${formatMonthLabel(g.key)}、${g.entries.length}件`}
+              onPress={() => openArchiveMonth(g.key, category)}
+              style={({ pressed }) => [
+                styles.monthRow,
+                i > 0 && styles.monthRowBorder,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.monthLabel}>{formatMonthLabel(g.key)}</Text>
+              <Text style={styles.monthCount}>{g.entries.length}件</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.subText} />
+            </Pressable>
+          ))}
+        </View>
+      )}
+      {!showAllMonths && pastMonths.length > INITIAL_PAST_MONTHS && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setShowAllMonths(true)}
+          style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}
+        >
+          <Text style={styles.moreText}>もっと前の月を見る</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title} accessibilityRole="header">
-          これまでの言葉
-        </Text>
-
-        <DevDateBar now={now} />
-
-        {/* 検索欄 */}
-        <View style={styles.searchBox}>
-          <Ionicons name="search" size={18} color={colors.subText} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="人物名・キーワードで探す（全期間）"
-            placeholderTextColor={colors.subText}
-            returnKeyType="search"
-            style={styles.searchInput}
-            accessibilityLabel="人物名・キーワードで探す（全期間）"
-          />
-          {query !== '' && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="検索語を消す"
-              onPress={() => setQuery('')}
-              hitSlop={8}
-              style={styles.clear}
-            >
-              <Ionicons name="close-circle" size={20} color={colors.subText} />
-            </Pressable>
-          )}
-        </View>
-
-        {/* カテゴリ絞り込み */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
-          style={styles.chipScroller}
-        >
-          {CATEGORY_FILTERS.map((f) => {
-            const selected = f.category === category;
-            return (
-              <Pressable
-                key={f.label}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => setCategory(f.category)}
-                style={[styles.chip, selected && styles.chipSelected]}
-              >
-                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                  {f.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-
-        {searching ? (
-          <>
-            <Text style={styles.heading}>検索結果　{results.length}件</Text>
-            {results.length === 0 ? (
-              <Text style={styles.empty}>見つかりませんでした。</Text>
-            ) : (
-              results.map(renderCard)
-            )}
-          </>
-        ) : (
-          <>
-            <Text style={styles.heading}>今月（{formatMonthLabel(currentMonth)}）</Text>
-            {thisMonth.length === 0 ? (
-              <Text style={styles.empty}>今月の言葉はまだありません。</Text>
-            ) : (
-              thisMonth.map(renderCard)
-            )}
-
-            <Text style={[styles.heading, styles.headingSpaced]}>過去の月から選ぶ</Text>
-            {pastMonths.length === 0 ? (
-              <Text style={styles.empty}>過去の月はまだありません。</Text>
-            ) : (
-              <View style={styles.monthList}>
-                {visiblePastMonths.map((g, i) => (
-                  <Pressable
-                    key={g.key}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${formatMonthLabel(g.key)}、${g.entries.length}件`}
-                    onPress={() => openArchiveMonth(g.key, category)}
-                    style={({ pressed }) => [
-                      styles.monthRow,
-                      i > 0 && styles.monthRowBorder,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <Text style={styles.monthLabel}>{formatMonthLabel(g.key)}</Text>
-                    <Text style={styles.monthCount}>{g.entries.length}件</Text>
-                    <Ionicons name="chevron-forward" size={18} color={colors.subText} />
-                  </Pressable>
-                ))}
-              </View>
-            )}
-            {!showAllMonths && pastMonths.length > INITIAL_PAST_MONTHS && (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setShowAllMonths(true)}
-                style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}
-              >
-                <Text style={styles.moreText}>もっと前の月を見る</Text>
-              </Pressable>
-            )}
-          </>
-        )}
-      </ScrollView>
+      <FlatList
+        data={searching ? results : thisMonth}
+        keyExtractor={(d) => d.date}
+        renderItem={renderCard}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={header}
+        ListEmptyComponent={
+          <Text style={styles.empty}>
+            {searching ? '見つかりませんでした。' : '今月の言葉はまだありません。'}
+          </Text>
+        }
+        ListFooterComponent={pastMonthsSection}
+      />
     </SafeAreaView>
   );
 }
-
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md },
+  header: { gap: spacing.md },
+  footer: { gap: spacing.md },
   title: { fontFamily: fonts.serifBold, fontSize: 24, lineHeight: 36, color: colors.text },
   searchBox: {
     flexDirection: 'row',
@@ -195,7 +200,7 @@ const styles = StyleSheet.create({
   chipScroller: { marginHorizontal: -spacing.lg },
   chips: { gap: spacing.sm, paddingHorizontal: spacing.lg },
   chip: {
-    minHeight: 40,
+    minHeight: MIN_TOUCH_HEIGHT,
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
     borderRadius: radius.chip,

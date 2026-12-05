@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { FlatList, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EpisodeCard } from '../../components/EpisodeCard';
@@ -35,25 +35,26 @@ export default function ArchiveMonthScreen() {
   return (
     <SafeAreaView style={styles.root} edges={[]}>
       <Stack.Screen options={{ title: month ? formatMonthLabel(month) : '' }} />
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.summary}>
-          {category ? `${categoryLabel}・` : ''}
-          {entries.length}件
-        </Text>
-        {entries.length === 0 ? (
-          <Text style={styles.empty}>この月の言葉はありません。</Text>
-        ) : (
-          entries.map((day) => (
-            <EpisodeCard
-              key={day.date}
-              day={day}
-              person={findPerson(day.item.person_id)}
-              isToday={day.date === today}
-              onPress={() => openEpisode(day.episode, day.date)}
-            />
-          ))
+      <FlatList
+        data={entries}
+        keyExtractor={(day) => day.date}
+        contentContainerStyle={styles.content}
+        ListHeaderComponent={
+          <Text style={styles.summary}>
+            {category ? `${categoryLabel}・` : ''}
+            {entries.length}件
+          </Text>
+        }
+        ListEmptyComponent={<Text style={styles.empty}>この月の言葉はありません。</Text>}
+        renderItem={({ item: day }) => (
+          <EpisodeCard
+            day={day}
+            person={findPerson(day.item.person_id)}
+            isToday={day.date === today}
+            onPress={() => openEpisode(day.episode, day.date)}
+          />
         )}
-      </ScrollView>
+      />
     </SafeAreaView>
   );
 }

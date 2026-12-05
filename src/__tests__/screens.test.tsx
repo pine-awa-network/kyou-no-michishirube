@@ -221,8 +221,9 @@ describe('過去の月の画面', () => {
 
     expect(screen.getByText('30件')).toBeTruthy();
     const cards = screen.getAllByRole('button');
+    // FlatList なので最初の数件だけ描画される。先頭が月末・2件目がその前日（新しい順）
     expect(within(cards[0]!).getByText('11月30日（月）')).toBeTruthy();
-    expect(within(cards[cards.length - 1]!).getByText('11月1日（日）')).toBeTruthy();
+    expect(within(cards[1]!).getByText('11月29日（日）')).toBeTruthy();
   });
 });
 

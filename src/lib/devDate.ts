@@ -84,21 +84,22 @@ export function __resetDevOverridesForTest() {
  * - 開発ビルドでは日付上書きの日数を足す
  */
 export function useNow(): Date {
-  const [tick, setTick] = useState(0);
+  // 描画中に Date.now() を呼ばないよう、時刻は state に持って節目で更新する
+  const [time, setTime] = useState(() => Date.now());
   const offset = useDevOffsetDays();
 
   useEffect(() => {
     // 0:00 ちょうどの境界で取りこぼさないよう少し余裕を持たせる
-    const timer = setTimeout(() => setTick((t) => t + 1), msUntilNextJstMidnight(new Date()) + 1000);
+    const timer = setTimeout(() => setTime(Date.now()), msUntilNextJstMidnight(new Date(time)) + 1000);
     return () => clearTimeout(timer);
-  }, [tick]);
+  }, [time]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') setTick((t) => t + 1);
+      if (state === 'active') setTime(Date.now());
     });
     return () => sub.remove();
   }, []);
 
-  return new Date(Date.now() + offset * DAY_MS);
+  return new Date(time + offset * DAY_MS);
 }

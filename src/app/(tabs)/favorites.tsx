@@ -1,5 +1,5 @@
-﻿import { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMemo } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FavoriteCard } from '../../components/FavoriteCard';
@@ -27,33 +27,37 @@ export default function FavoritesScreen() {
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.titleRow}>
-          <Text style={styles.title} accessibilityRole="header">
-            お気に入り
-          </Text>
-          {loaded && <Text style={styles.count}>{cards.length}件</Text>}
-        </View>
-
-        {loaded && cards.length === 0 && (
-          <Text style={styles.empty}>気に入った言葉を保存すると、ここに並びます</Text>
-        )}
-
-        {cards.map((entry) => (
+      <FlatList
+        data={cards}
+        keyExtractor={(entry) => String(entry.item.id)}
+        contentContainerStyle={styles.content}
+        ListHeaderComponent={
+          <View style={styles.titleRow}>
+            <Text style={styles.title} accessibilityRole="header">
+              お気に入り
+            </Text>
+            {loaded && <Text style={styles.count}>{cards.length}件</Text>}
+          </View>
+        }
+        ListEmptyComponent={
+          loaded ? <Text style={styles.empty}>気に入った言葉を保存すると、ここに並びます</Text> : undefined
+        }
+        renderItem={({ item: entry }) => (
           <FavoriteCard
-            key={entry.item.id}
             quote={entry.item}
             person={findPerson(entry.item.person_id)}
             episode={entry.episode}
             onPress={() => openEpisode(entry.episode)}
             onRemove={() => void removeFavorite(entry.item.id)}
           />
-        ))}
-
-        <Text style={styles.note}>
-          お気に入りはこの端末に保存されます。機種変更すると引き継がれません。
-        </Text>
-      </ScrollView>
+        )}
+        ListFooterComponentStyle={styles.footer}
+        ListFooterComponent={
+          <Text style={styles.note}>
+            お気に入りはこの端末に保存されます。機種変更すると引き継がれません。
+          </Text>
+        }
+      />
     </SafeAreaView>
   );
 }
@@ -71,8 +75,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingVertical: spacing.xl * 2,
   },
+  footer: { flexGrow: 1, justifyContent: 'flex-end' },
   note: {
-    marginTop: 'auto',
     paddingTop: spacing.xl,
     fontSize: 12,
     lineHeight: 18,
