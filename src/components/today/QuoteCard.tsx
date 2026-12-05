@@ -66,10 +66,10 @@ const styles = StyleSheet.create({
     lineHeight: 40,
     color: colors.text,
   },
-  legendNote: { fontFamily: fonts.sans, fontSize: 13, color: colors.subText },
+  legendNote: { fontSize: 13, color: colors.subText },
   footer: { gap: spacing.xs, alignItems: 'flex-start' },
-  name: { fontFamily: fonts.serifBold, fontSize: 17, lineHeight: 26, color: colors.text },
-  credit: { fontFamily: fonts.sans, fontSize: 13, lineHeight: 20, color: colors.subText },
+  name: { fontFamily: fonts.serif, fontSize: 17, lineHeight: 26, color: colors.text },
+  credit: { fontSize: 13, lineHeight: 20, color: colors.subText },
   badge: {
     marginTop: spacing.sm,
     flexDirection: 'row',
@@ -83,5 +83,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   badgeVerified: { borderColor: colors.accent },
-  badgeText: { fontFamily: fonts.sansBold, fontSize: 12, lineHeight: 18, color: colors.subText },
+  badgeText: { fontWeight: '700', fontSize: 12, lineHeight: 18, color: colors.subText },
 });

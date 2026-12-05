@@ -27,7 +27,6 @@
     "testTimeout": 15000
   },
   "dependencies": {
-    "@expo-google-fonts/noto-sans-jp": "^0.4.4",
     "@expo-google-fonts/noto-serif-jp": "^0.4.4",
     "@expo/vector-icons": "^15.0.2",
     "expo": "~58.1.1",

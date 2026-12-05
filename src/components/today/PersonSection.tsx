@@ -38,5 +38,5 @@ const styles = StyleSheet.create({
   },
   initial: { fontFamily: fonts.serifBold, fontSize: 22, color: colors.accent },
   headerText: { flex: 1, gap: 2 },
-  name: { fontFamily: fonts.serifBold, fontSize: 17, lineHeight: 26, color: colors.text },
+  name: { fontFamily: fonts.serif, fontSize: 17, lineHeight: 26, color: colors.text },
 });

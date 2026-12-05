@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   },
   linkText: {
     flexShrink: 1,
-    fontFamily: fonts.sansBold,
+    fontWeight: '700',
     fontSize: 14,
     lineHeight: 22,
     color: colors.accent,
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   searchButtonRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  searchButtonText: { fontFamily: fonts.sansBold, fontSize: 15, color: colors.onAccent },
-  searchQuery: { fontFamily: fonts.sans, fontSize: 12, color: '#C9D3DF' },
+  searchButtonText: { fontWeight: '700', fontSize: 15, color: colors.onAccent },
+  searchQuery: { fontSize: 12, color: '#C9D3DF' },
   pressed: { opacity: 0.7 },
 });

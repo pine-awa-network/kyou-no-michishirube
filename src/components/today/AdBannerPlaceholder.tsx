@@ -28,5 +28,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontFamily: fonts.sans, fontSize: 12, color: colors.subText },
+  label: { fontSize: 12, color: colors.subText },
 });

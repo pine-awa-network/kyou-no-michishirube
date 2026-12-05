@@ -25,17 +25,18 @@ export const colors = {
 } as const;
 
 /**
- * フォントファミリー名。app/_layout.tsx の useFonts で読み込むキーと一致させること。
+ * 明朝（Noto Serif JP）のファミリー名。app/_layout.tsx の useFonts で読み込むキーと一致させること。
+ * 言葉・見出し・アプリ名にだけ使う。同梱は 500 と 700 の2ウェイトのみ。
  * Android ではカスタムフォントに fontWeight を併用すると無視・崩れが起きるため、
- * 太さはファミリー名で切り替える（fontWeight は指定しない）。
+ * 明朝の太さはファミリー名で切り替える（fontWeight は指定しない）。
+ *
+ * 本文は端末のシステムフォント（fontFamily を指定しない）。太字は fontWeight: '700'。
  */
 export const fonts = {
-  /** 言葉・見出し（明朝） */
-  serif: 'NotoSerifJP_400Regular',
+  /** 明朝・中太（区画の見出し、ことわざ、人物名など） */
+  serif: 'NotoSerifJP_500Medium',
+  /** 明朝・太字（アプリ名、言葉本文など） */
   serifBold: 'NotoSerifJP_700Bold',
-  /** 本文（ゴシック） */
-  sans: 'NotoSansJP_400Regular',
-  sansBold: 'NotoSansJP_700Bold',
 } as const;
 
 export const radius = {

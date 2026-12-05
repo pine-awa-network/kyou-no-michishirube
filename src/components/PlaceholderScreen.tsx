@@ -27,6 +27,6 @@ export function PlaceholderScreen({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   inner: { padding: spacing.xl, gap: spacing.sm },
-  title: { fontFamily: fonts.serifBold, fontSize: 24, color: colors.text },
-  note: { fontFamily: fonts.sans, fontSize: 14, color: colors.subText },
+  title: { fontFamily: fonts.serif, fontSize: 24, color: colors.text },
+  note: { fontSize: 14, color: colors.subText },
 });

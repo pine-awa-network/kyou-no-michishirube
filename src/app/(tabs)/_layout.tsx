@@ -27,14 +27,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.selected,
         tabBarInactiveTintColor: colors.subText,
         tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
-        // Noto Sans JP は上下の余白（ascent/descent）が大きく、そのままだと標準の高さ 49dp のタブで
-        // ラベルの下が切れる（moto G31 で確認）。行の高さを詰め、Android の追加余白も外す
-        tabBarLabelStyle: {
-          fontFamily: fonts.sans,
-          fontSize: 11,
-          lineHeight: 14,
-          includeFontPadding: false,
-        },
+        tabBarLabelStyle: { fontSize: 11 },
         sceneStyle: { backgroundColor: colors.background },
       }}
     >

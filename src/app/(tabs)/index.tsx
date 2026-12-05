@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   headerText: { flex: 1, gap: 2 },
   appName: { fontFamily: fonts.serifBold, fontSize: 26, lineHeight: 38, color: colors.text },
-  tagline: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 18, color: colors.subText },
+  tagline: { fontSize: 12, lineHeight: 18, color: colors.subText },
   gear: {
     width: MIN_TOUCH_HEIGHT,
     height: MIN_TOUCH_HEIGHT,
@@ -125,15 +125,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  date: { fontFamily: fonts.sansBold, fontSize: 16, color: colors.text },
+  date: { fontWeight: '700', fontSize: 16, color: colors.text },
   episodeBadge: {
     backgroundColor: colors.selected,
     borderRadius: radius.badge,
     paddingHorizontal: spacing.md,
     paddingVertical: 3,
   },
-  episodeText: { fontFamily: fonts.sansBold, fontSize: 12, color: colors.onAccent },
-  proverb: { fontFamily: fonts.serifBold, fontSize: 19, lineHeight: 30, color: colors.text },
+  episodeText: { fontWeight: '700', fontSize: 12, color: colors.onAccent },
+  proverb: { fontFamily: fonts.serif, fontSize: 19, lineHeight: 30, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     minHeight: 36,
@@ -144,5 +144,5 @@ const styles = StyleSheet.create({
     borderColor: colors.accent,
     backgroundColor: colors.quoteCard,
   },
-  chipText: { fontFamily: fonts.sans, fontSize: 13, color: colors.accent },
+  chipText: { fontSize: 13, color: colors.accent },
 });

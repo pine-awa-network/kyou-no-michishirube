@@ -62,5 +62,5 @@ const styles = StyleSheet.create({
   secondary: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   primary: { backgroundColor: colors.accent },
   pressed: { opacity: 0.7 },
-  label: { fontFamily: fonts.sansBold, fontSize: 14 },
+  label: { fontWeight: '700', fontSize: 14 },
 });

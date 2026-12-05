@@ -17,8 +17,8 @@ export function Section({ title, children }: { title: string; children: ReactNod
 
 /** 本文用のテキストスタイル（区画の中で共通に使う） */
 export const sectionText = StyleSheet.create({
-  body: { fontFamily: fonts.sans, fontSize: 15, lineHeight: 26, color: colors.text },
-  sub: { fontFamily: fonts.sans, fontSize: 13, lineHeight: 21, color: colors.subText },
+  body: { fontSize: 15, lineHeight: 26, color: colors.text },
+  sub: { fontSize: 13, lineHeight: 21, color: colors.subText },
 });
 
 const styles = StyleSheet.create({
@@ -30,5 +30,5 @@ const styles = StyleSheet.create({
     padding: spacing.lg + 2,
     gap: spacing.md,
   },
-  title: { fontFamily: fonts.serifBold, fontSize: 17, lineHeight: 26, color: colors.text },
+  title: { fontFamily: fonts.serif, fontSize: 17, lineHeight: 26, color: colors.text },
 });
