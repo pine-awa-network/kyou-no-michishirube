@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ScaledText } from '../ScaledText';
 import { openYoutubeSearch } from '../../lib/youtube';
 import { colors, MIN_TOUCH_HEIGHT, radius, spacing } from '../../theme';
 import type { Quote } from '../../types';
@@ -48,9 +49,9 @@ export function VideoSection({ quote }: { quote: Quote }) {
         </View>
         <Text style={styles.searchQuery}>検索ワード：{quote.video_query}</Text>
       </Pressable>
-      <Text style={sectionText.sub}>
+      <ScaledText style={sectionText.sub}>
         YouTubeが開きます。動画の内容はアプリが確認したものではありません。
-      </Text>
+      </ScaledText>
     </Section>
   );
 }

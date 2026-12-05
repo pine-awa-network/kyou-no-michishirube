@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { ScaledText } from './ScaledText';
 import { formatDateLabel, type DeliveredDay } from '../lib/delivery';
 import { colors, fonts, radius, spacing } from '../theme';
 import type { Person, Quote } from '../types';
@@ -28,11 +29,11 @@ export function EpisodeCard({
       style={({ pressed }) => [styles.card, isToday && styles.today, pressed && styles.pressed]}
     >
       <View style={styles.meta}>
-        <Text style={[styles.episode, isToday && styles.episodeToday]}>{episodeLabel}</Text>
-        <Text style={styles.date}>{formatDateLabel(day.date)}</Text>
+        <ScaledText style={[styles.episode, isToday && styles.episodeToday]}>{episodeLabel}</ScaledText>
+        <ScaledText style={styles.date}>{formatDateLabel(day.date)}</ScaledText>
       </View>
-      <Text style={styles.text}>{day.item.text}</Text>
-      {person && <Text style={styles.person}>{person.name}</Text>}
+      <ScaledText style={styles.text}>{day.item.text}</ScaledText>
+      {person && <ScaledText style={styles.person}>{person.name}</ScaledText>}
     </Pressable>
   );
 }

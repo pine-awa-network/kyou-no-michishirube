@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { ScaledText } from '../ScaledText';
 import { openMoodTag } from '../../lib/navigation';
 import { colors, fonts, radius, spacing } from '../../theme';
 import type { Person, Quote } from '../../types';
@@ -19,9 +20,9 @@ export function EpisodeDateRow({
 }) {
   return (
     <View style={styles.dateRow}>
-      {dateLabel ? <Text style={styles.date}>{dateLabel}</Text> : null}
+      {dateLabel ? <ScaledText style={styles.date}>{dateLabel}</ScaledText> : null}
       <View style={styles.episodeBadge}>
-        <Text style={styles.episodeText}>第{episode}回</Text>
+        <ScaledText style={styles.episodeText}>第{episode}回</ScaledText>
       </View>
     </View>
   );
@@ -47,18 +48,18 @@ export function QuoteDetail({
       <ActionButtons quote={quote} person={person} deliveredIds={deliveredIds} />
       {/* 言葉の背景 */}
       <Section title="言葉の背景">
-        <Text style={sectionText.body}>{quote.background}</Text>
+        <ScaledText style={sectionText.body}>{quote.background}</ScaledText>
       </Section>
       {/* うんちく */}
       <Section title="うんちく">
-        <Text style={sectionText.body}>{quote.trivia}</Text>
+        <ScaledText style={sectionText.body}>{quote.trivia}</ScaledText>
       </Section>
       {/* 関連動画 */}
       <VideoSection quote={quote} />
       {/* 関連することわざ */}
       <Section title="関連することわざ">
-        <Text style={styles.proverb}>{quote.proverb}</Text>
-        <Text style={sectionText.sub}>{quote.proverb_meaning}</Text>
+        <ScaledText style={styles.proverb}>{quote.proverb}</ScaledText>
+        <ScaledText style={sectionText.sub}>{quote.proverb_meaning}</ScaledText>
       </Section>
       {/* 人物紹介 */}
       {person && <PersonSection person={person} />}
@@ -74,7 +75,7 @@ export function QuoteDetail({
                 onPress={() => openMoodTag(tag)}
                 style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
               >
-                <Text style={styles.chipText}>{tag}</Text>
+                <ScaledText style={styles.chipText}>{tag}</ScaledText>
               </Pressable>
             ))}
           </View>

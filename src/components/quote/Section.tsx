@@ -1,15 +1,16 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { ScaledText } from '../ScaledText';
 import { colors, fonts, radius, spacing } from '../../theme';
 
 /** 白いカードに明朝の見出しを載せた区画 */
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={styles.card}>
-      <Text style={styles.title} accessibilityRole="header">
+      <ScaledText style={styles.title} accessibilityRole="header">
         {title}
-      </Text>
+      </ScaledText>
       {children}
     </View>
   );

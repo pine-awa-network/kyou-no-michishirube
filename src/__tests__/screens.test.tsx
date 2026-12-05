@@ -8,6 +8,10 @@ import MoodScreen from '../app/(tabs)/mood';
 import ArchiveMonthScreen from '../app/archive/[month]';
 import EpisodeScreen from '../app/episode/[episode]';
 import MoodTagScreen from '../app/tag/[tag]';
+import SettingsScreen from '../app/settings';
+import * as Notifications from 'expo-notifications';
+import { __resetNotificationStateForTest, syncDailyNotifications } from '../lib/notifications';
+import { __resetSettingsMemoryForTest, SETTINGS_STORAGE_KEY } from '../lib/settings';
 import { __resetDevOverridesForTest, toggleDevStartDate } from '../lib/devDate';
 import {
   __resetFavoritesMemoryForTest,
@@ -19,6 +23,11 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
   useLocalSearchParams: jest.fn(() => ({})),
   Stack: { Screen: () => null },
+}));
+// 実行時は app.json の内容が入る。テストでは app.json の version を渡す
+jest.mock('expo-constants', () => ({
+  __esModule: true,
+  default: { expoConfig: { version: require('../../app.json').expo.version } },
 }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 
@@ -41,6 +50,8 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   __resetFavoritesMemoryForTest();
   __resetDevOverridesForTest();
+  __resetSettingsMemoryForTest();
+  __resetNotificationStateForTest();
   push.mockClear();
   params.mockReturnValue({});
 });
@@ -253,5 +264,40 @@ describe('気分から探す', () => {
     await render(<EpisodeScreen />);
     await fireEvent.press(screen.getByText('人間関係に悩む時'));
     expect(push).toHaveBeenCalledWith({ pathname: '/tag/[tag]', params: { tag: '人間関係に悩む時' } });
+  });
+});
+describe('設定画面', () => {
+  it('本文に「設定」の見出しを出さない・3つの項目とバージョン', async () => {
+    await render(<SettingsScreen />);
+    await act(async () => {});
+    expect(screen.queryByText('設定')).toBeNull(); // 見出しはヘッダーだけ
+    expect(screen.getAllByText('毎朝のお知らせ').length).toBeGreaterThan(0);
+    expect(screen.getByText('7:00')).toBeTruthy();
+    for (const label of ['言葉の出典について', 'プライバシーポリシー', 'お問い合わせ', 'バージョン']) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
+    expect(screen.getByText('1.0.0')).toBeTruthy();
+  });
+
+  it('文字の大きさを選ぶと選択中になり保存される', async () => {
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByText('大'));
+    expect(screen.getByRole('button', { name: '大', selected: true })).toBeTruthy();
+    const raw = JSON.parse((await AsyncStorage.getItem(SETTINGS_STORAGE_KEY))!);
+    expect(raw.textScale).toBe('large');
+  });
+
+  it('通知が許可されていないときは案内を出す', async () => {
+    jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({
+      granted: false,
+      status: 'denied',
+      canAskAgain: false,
+    } as never);
+    await render(<SettingsScreen />);
+    await act(async () => {
+      await syncDailyNotifications({ enabled: true, hour: 7, minute: 0 });
+    });
+    expect(screen.getByText(/通知が許可されていないため/)).toBeTruthy();
+    jest.mocked(Notifications.getPermissionsAsync).mockReset();
   });
 });

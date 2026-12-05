@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { ScaledText } from '../ScaledText';
 import { colors, fonts, spacing } from '../../theme';
 import type { Person } from '../../types';
 import { Section, sectionText } from './Section';
@@ -10,14 +11,14 @@ export function PersonSection({ person }: { person: Person }) {
     <Section title="人物紹介">
       <View style={styles.header}>
         <View style={styles.avatar} accessibilityElementsHidden>
-          <Text style={styles.initial}>{Array.from(person.name)[0]}</Text>
+          <ScaledText style={styles.initial}>{Array.from(person.name)[0]}</ScaledText>
         </View>
         <View style={styles.headerText}>
-          <Text style={styles.name}>{person.name}</Text>
-          <Text style={sectionText.sub}>{person.years}</Text>
+          <ScaledText style={styles.name}>{person.name}</ScaledText>
+          <ScaledText style={sectionText.sub}>{person.years}</ScaledText>
         </View>
       </View>
-      <Text style={sectionText.body}>{person.profile}</Text>
+      <ScaledText style={sectionText.body}>{person.profile}</ScaledText>
     </Section>
   );
 }

@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { ScaledText } from './ScaledText';
 import { colors, fonts, MIN_TOUCH_HEIGHT, radius, spacing } from '../theme';
 import type { Person, Quote } from '../types';
 
@@ -28,10 +29,10 @@ export function FavoriteCard({
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.body}>
-        <Text style={styles.text}>{quote.text}</Text>
-        <Text style={styles.meta}>
+        <ScaledText style={styles.text}>{quote.text}</ScaledText>
+        <ScaledText style={styles.meta}>
           {person ? `${person.name}　` : ''}第{episode}回
-        </Text>
+        </ScaledText>
       </View>
       <Pressable
         accessibilityRole="button"

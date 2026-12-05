@@ -58,6 +58,11 @@ export function toggleDevStartDate() {
   emit();
 }
 
+/** 配信開始日（フック以外から使う版）。本番では常に DELIVERY_START_DATE */
+export function getDeliveryStartDate(): string {
+  return isDevDateOverrideEnabled && devStartDate ? devStartDate : DELIVERY_START_DATE;
+}
+
 /** 配信開始日。本番では常に DELIVERY_START_DATE */
 export function useDeliveryStartDate(): string {
   return useSyncExternalStore(subscribe, () =>

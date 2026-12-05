@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { ScaledText } from '../ScaledText';
 import { colors, fonts, radius, spacing } from '../../theme';
 import type { Person, Quote } from '../../types';
 
@@ -13,14 +14,14 @@ export function QuoteCard({ quote, person }: { quote: Quote; person: Person | un
     <View style={styles.card}>
       <Ionicons name="compass-outline" size={30} color={colors.accent} accessibilityElementsHidden />
 
-      <Text style={styles.text} accessibilityRole="header">
+      <ScaledText style={styles.text} accessibilityRole="header">
         {quote.text}
-        {isLegend && <Text style={styles.legendNote}>　と言われる</Text>}
-      </Text>
+        {isLegend && <ScaledText style={styles.legendNote}>　と言われる</ScaledText>}
+      </ScaledText>
 
       <View style={styles.footer}>
-        {person && <Text style={styles.name}>{person.name}</Text>}
-        {credit !== '' && <Text style={styles.credit}>{credit}</Text>}
+        {person && <ScaledText style={styles.name}>{person.name}</ScaledText>}
+        {credit !== '' && <ScaledText style={styles.credit}>{credit}</ScaledText>}
         <VerificationBadge quote={quote} />
       </View>
     </View>
@@ -33,19 +34,19 @@ function VerificationBadge({ quote }: { quote: Quote }) {
       return (
         <View style={[styles.badge, styles.badgeVerified]}>
           <Ionicons name="checkmark-circle" size={14} color={colors.accent} />
-          <Text style={[styles.badgeText, { color: colors.accent }]}>出典確認済み</Text>
+          <ScaledText style={[styles.badgeText, { color: colors.accent }]}>出典確認済み</ScaledText>
         </View>
       );
     case '諸説あり':
       return (
         <View style={styles.badge}>
-          <Text style={styles.badgeText}>諸説あり</Text>
+          <ScaledText style={styles.badgeText}>諸説あり</ScaledText>
         </View>
       );
     case '伝承':
       return (
         <View style={styles.badge}>
-          <Text style={styles.badgeText}>伝承</Text>
+          <ScaledText style={styles.badgeText}>伝承</ScaledText>
         </View>
       );
   }

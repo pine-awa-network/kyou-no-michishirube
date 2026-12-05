@@ -12,6 +12,8 @@ import { NotoSerifJP_700Bold } from '@expo-google-fonts/noto-serif-jp/700Bold';
 
 import { ToastHost } from '../components/ToastHost';
 import { loadFavorites } from '../lib/favorites';
+import { useNotificationBootstrap } from '../lib/notificationController';
+import { loadSettings } from '../lib/settings';
 import { colors, fonts } from '../theme';
 
 export default function RootLayout() {
@@ -20,10 +22,14 @@ export default function RootLayout() {
     [fonts.serifBold]: NotoSerifJP_700Bold,
   });
 
-  // お気に入りはフォントと並行して先に読み込んでおく（保存ボタンの表示がちらつかないように）
+  // お気に入り・設定はフォントと並行して先に読み込んでおく（保存ボタンや文字の大きさがちらつかないように）
   useEffect(() => {
     void loadFavorites();
+    void loadSettings();
   }, []);
+
+  // 毎朝のお知らせの予約と、通知を押した時の画面遷移
+  useNotificationBootstrap();
 
   // フォントの読み込み中は背景色だけを出す。失敗時は端末標準フォントで表示を続ける
   if (!loaded && !error) {
@@ -47,6 +53,7 @@ export default function RootLayout() {
         <Stack.Screen name="episode/[episode]" options={{ title: '' }} />
         <Stack.Screen name="archive/[month]" options={{ title: '' }} />
         <Stack.Screen name="tag/[tag]" options={{ title: '' }} />
+        <Stack.Screen name="about/sources" options={{ title: '言葉の出典について' }} />
       </Stack>
       <ToastHost />
     </SafeAreaProvider>
