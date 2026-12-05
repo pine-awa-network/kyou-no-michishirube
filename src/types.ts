@@ -31,7 +31,12 @@ export type Quote = {
   status: QuoteStatus;
   /** YouTube 検索用のワード */
   video_query: string;
+  /** 関連動画（YouTube）の URL。watch?v= / youtu.be/ / shorts/ の形式 */
   video_url?: string;
+  /** 関連動画のタイトル（表示用） */
+  video_title?: string;
+  /** 関連動画のチャンネル名（表示用） */
+  video_channel?: string;
 };
 
 /** assets/data/persons.json の1件 */

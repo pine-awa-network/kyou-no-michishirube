@@ -43,6 +43,9 @@ export function parseQuotes(raw: unknown): Quote[] {
     if (!Array.isArray(q.mood_tags) || !q.mood_tags.every((t) => typeof t === 'string')) {
       fail(`${where}.mood_tags は文字列の配列にしてください`);
     }
+    for (const key of ['original_text', 'video_url', 'video_title', 'video_channel']) {
+      if (q[key] !== undefined && typeof q[key] !== 'string') fail(`${where}.${key} は文字列にしてください`);
+    }
     if (!isOneOf(VERIFICATIONS, q.verification)) fail(`${where}.verification が不正です`);
     if (!isOneOf(QUOTE_STATUSES, q.status)) fail(`${where}.status が不正です`);
     return q as unknown as Quote;
