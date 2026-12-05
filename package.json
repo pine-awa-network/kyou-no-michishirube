@@ -14,6 +14,15 @@
     "lint": "expo lint",
     "check-videos": "node scripts/check-videos.mjs"
   },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-notifications"
+        ]
+      }
+    }
+  },
   "jest": {
     "preset": "jest-expo",
     "setupFiles": [
