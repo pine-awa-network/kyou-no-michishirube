@@ -40,9 +40,13 @@ export function parseQuotes(raw: unknown): Quote[] {
     ]) {
       if (typeof q[key] !== 'string' || q[key] === '') fail(`${where}.${key} が空です`);
     }
-    // text の改行（\n）は言葉カード・画像カードの改行位置。先頭・末尾の改行、空行、\r は入力ミスとして扱う
-    if (/^\n|\n$|\n\n|\r/.test(q.text as string)) {
-      fail(`${where}.text の改行は行の間に1つずつ（先頭・末尾・空行・\\r は不可）`);
+    // text の改行（\n）は言葉カード・画像カードの改行位置。
+    // 改行の直前の全角スペース（1行にまとめた時のつなぎ）は許可する。
+    // 先頭・末尾の改行、空行（全角スペースだけの行を含む）、改行の前後の半角スペース・タブ、\r は入力ミスとして扱う
+    if (/^\n|\n$|\n　*\n|^　*\n|[ \t]\n|\n[ \t]|\r/.test(q.text as string)) {
+      fail(
+        `${where}.text の改行は行の間に1つずつ（直前の全角スペースは可。先頭・末尾・空行・半角スペース・\\r は不可）`,
+      );
     }
     if (!Number.isInteger(q.id)) fail(`${where}.id は整数にしてください`);
     if (!Number.isInteger(q.person_id)) fail(`${where}.person_id は整数にしてください`);

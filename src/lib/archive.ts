@@ -1,6 +1,5 @@
 import type { Person, PersonCategory, Quote } from '../types';
 import type { DeliveredDay } from './delivery';
-import { quoteOneLine } from './quoteText';
 
 /**
  * 一覧画面（これまでの言葉）の検索・絞り込み。対象は配信記録（getDeliveryHistory の結果）だけなので、
@@ -57,6 +56,8 @@ export function normalizeForSearch(s: string): string {
 
 /**
  * 人物名・言葉本文・意味・背景・たとえば・うんちくから探す（空白区切りの語はすべて含むものだけ＝AND）。
+ * 各項目の中の改行・スペースは取り除いてから探す（「成る為さねば」で「為せば成る　\n為さねば…」も見つかる）。
+ * 項目どうしはつなげないので、項目の境目をまたいだ語では見つからない。
  * 同じ言葉がループで何度も配信されていても、結果には1回だけ（いちばん新しい配信日）出す。
  * 入力の並び（新しい順）を保つ。空の検索語は空の結果。
  */
@@ -72,17 +73,15 @@ export function searchDeliveredQuotes(
   for (const day of days) {
     const q = day.item;
     if (seen.has(q.id)) continue;
-    const haystack = normalizeForSearch(
-      [
-        findPerson(q.person_id)?.name ?? '',
-        quoteOneLine(q.text), // 改行をまたぐ語でも見つかるように
-        q.meaning,
-        q.background,
-        q.example,
-        q.trivia,
-      ].join('\n'),
-    );
-    if (terms.every((t) => haystack.includes(t))) {
+    const fields = [
+      findPerson(q.person_id)?.name ?? '',
+      q.text,
+      q.meaning,
+      q.background,
+      q.example,
+      q.trivia,
+    ].map((f) => normalizeForSearch(f).replace(/\s+/g, ''));
+    if (terms.every((t) => fields.some((f) => f.includes(t)))) {
       seen.add(q.id);
       results.push(day);
     }

@@ -1,5 +1,5 @@
 import type { Person, Quote } from '../types';
-import { quoteLines, quoteSpaced } from './quoteText';
+import { quoteDisplayText, quoteLines, quoteOneLine } from './quoteText';
 
 /**
  * 共有の画像カードの寸法と文字の自動縮小。
@@ -16,14 +16,19 @@ export const SHARE_FONT_MIN = 13;
 /** 改行入りの言葉で「どの行も折り返さない」大きさを優先する時の下限（これより小さくなるなら折り返しを許す） */
 export const SHARE_FONT_NO_WRAP_MIN = 20;
 
-/** 画像に載せる本文（伝承は「と言われる」を添える）。text の改行はそのまま残す */
-export function shareQuoteText(quote: Quote): string {
-  return quote.verification === '伝承' ? `${quote.text}　と言われる` : quote.text;
+/** 伝承は「と言われる」を添える */
+function withLegendNote(quote: Quote, text: string): string {
+  return quote.verification === '伝承' ? `${text}　と言われる` : text;
 }
 
-/** 画像で共有できない時の文字列（改行は全角スペースにする） */
+/** 画像に載せる本文。改行は残し、各行の末尾の全角スペースは取り除く */
+export function shareQuoteText(quote: Quote): string {
+  return withLegendNote(quote, quoteDisplayText(quote.text));
+}
+
+/** 画像で共有できない時の文字列（言葉は改行を取り除いた1行） */
 export function shareFallbackText(quote: Quote, person: Person | undefined): string {
-  const text = quoteSpaced(shareQuoteText(quote));
+  const text = withLegendNote(quote, quoteOneLine(quote.text));
   return person ? `${text} ── ${person.name} #今日の道しるべ` : `${text} #今日の道しるべ`;
 }
 

@@ -6,7 +6,7 @@ import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { toggleFavorite, useFavorites } from '../../lib/favorites';
-import { quoteSpaced } from '../../lib/quoteText';
+import { quoteOneLine } from '../../lib/quoteText';
 import { SHARE_IMAGE_PX, shareFallbackText } from '../../lib/shareCard';
 import { showToast } from '../../lib/toast';
 import { colors, MIN_TOUCH_HEIGHT, radius, spacing } from '../../theme';
@@ -15,9 +15,9 @@ import { ShareCard, type ShareCardRef } from './ShareCard';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-/** コピーする文字列: 「言葉 ── 人物名」（言葉の改行は全角スペースにする） */
+/** コピーする文字列: 「言葉 ── 人物名」（言葉は改行を取り除いた1行） */
 export function copyText(quote: Quote, person: Person | undefined): string {
-  const text = quoteSpaced(quote.text);
+  const text = quoteOneLine(quote.text);
   return person ? `${text} ── ${person.name}` : text;
 }
 

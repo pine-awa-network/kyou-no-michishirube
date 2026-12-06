@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View } from 'react-native';
 
 import { ScaledText } from '../ScaledText';
+import { quoteDisplayText } from '../../lib/quoteText';
 import { colors, fonts, radius, spacing } from '../../theme';
 import type { Person, Quote } from '../../types';
 
@@ -15,7 +16,7 @@ export function QuoteCard({ quote, person }: { quote: Quote; person: Person | un
       <Ionicons name="compass-outline" size={30} color={colors.accent} accessibilityElementsHidden />
 
       <ScaledText style={styles.text} accessibilityRole="header">
-        {quote.text}
+        {quoteDisplayText(quote.text)}
         {isLegend && <ScaledText style={styles.legendNote}>　と言われる</ScaledText>}
       </ScaledText>
 
