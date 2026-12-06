@@ -80,7 +80,8 @@ describe('今日の画面', () => {
     await render(<TodayScreen />);
     expect(screen.getByText('12月31日（木）')).toBeTruthy();
     expect(screen.getByText('第31回')).toBeTruthy();
-    expect(screen.getByText('天の時は地の利に如かず、地の利は人の和に如かず')).toBeTruthy();
+    // 言葉カードは data の改行位置で表示する
+    expect(screen.getByText('天の時は地の利に如かず、\n地の利は人の和に如かず')).toBeTruthy();
   });
 
   it('61日目（1/30）はストック（60本）を使い切ったので第1回に戻る', async () => {

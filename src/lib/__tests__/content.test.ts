@@ -1,6 +1,8 @@
 import personsJson from '../../../assets/data/persons.json';
 import quotesJson from '../../../assets/data/quotes.json';
 import { findUnknownMoodTags } from '../../constants/moodTags';
+import { quoteOneLine } from '../quoteText';
+import quoteOneLineTexts from './fixtures/quoteOneLineTexts.json';
 import {
   allPersons,
   allQuotes,
@@ -38,6 +40,23 @@ describe('同梱データ', () => {
   it('全60件の mood_tags が12個のマスターに含まれる（空でない）', () => {
     expect(findUnknownMoodTags(allQuotes)).toEqual([]);
     expect(allQuotes.filter((q) => q.mood_tags.length === 0).map((q) => q.id)).toEqual([]);
+  });
+
+  it('全60件、改行（\\n）を取り除くと改行を入れる前の言葉と一字一句同じ（全角スペースも含めて比べる）', () => {
+    // fixtures/quoteOneLineTexts.json は改行を入れる前の言葉。言葉そのものを直す時はこちらも直す
+    const expected = quoteOneLineTexts as Record<string, string>;
+    expect(Object.keys(expected)).toHaveLength(60);
+    const mismatched = allQuotes
+      .filter((q) => quoteOneLine(q.text) !== expected[String(q.id)])
+      .map((q) => ({ id: q.id, actual: quoteOneLine(q.text), expected: expected[String(q.id)] }));
+    expect(mismatched).toEqual([]);
+  });
+
+  it('改行の入れ方の確認（第24回は全角スペース＋改行、第59回は全角スペースなし、第35・46・54・56回は改行なし）', () => {
+    const text = (id: number) => allQuotes.find((q) => q.id === id)?.text;
+    expect(text(24)).toBe('為せば成る　\n為さねば成らぬ何事も　\n成らぬは人の為さぬなりけり');
+    expect(text(59)).toBe('稽古とは\n一より習い十を知り、\n十よりかえるもとのその一');
+    expect([35, 46, 54, 56].filter((id) => text(id)?.includes('\n'))).toEqual([]);
   });
 
   it('意味・たとえばはすべて入っている', () => {
