@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ScaledText } from './ScaledText';
 import { formatDateLabel, type DeliveredDay } from '../lib/delivery';
+import { quoteOneLine } from '../lib/quoteText';
 import { colors, fonts, radius, spacing } from '../theme';
 import type { Person, Quote } from '../types';
 
@@ -24,7 +25,7 @@ export function EpisodeCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${episodeLabel}、${formatDateLabel(day.date)}、${day.item.text}`}
+      accessibilityLabel={`${episodeLabel}、${formatDateLabel(day.date)}、${quoteOneLine(day.item.text)}`}
       onPress={onPress}
       style={({ pressed }) => [styles.card, isToday && styles.today, pressed && styles.pressed]}
     >
@@ -32,7 +33,7 @@ export function EpisodeCard({
         <ScaledText style={[styles.episode, isToday && styles.episodeToday]}>{episodeLabel}</ScaledText>
         <ScaledText style={styles.date}>{formatDateLabel(day.date)}</ScaledText>
       </View>
-      <ScaledText style={styles.text}>{day.item.text}</ScaledText>
+      <ScaledText style={styles.text}>{quoteOneLine(day.item.text)}</ScaledText>
       {person && <ScaledText style={styles.person}>{person.name}</ScaledText>}
     </Pressable>
   );

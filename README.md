@@ -49,6 +49,9 @@ npm run check-videos # 関連動画のリンク切れチェック（手動。ア
 
 - 必須：`text`（言葉）・`meaning`（意味）・`background`（言葉の背景）・`example`（たとえば）・`trivia`（うんちく）・`proverb` / `proverb_meaning`（関連することわざ）・`mood_tags`・`source`・`verification`・`status`・`video_query`
 - 任意：`original_text`・`video_url` / `video_title` / `video_channel`・`review_note`（社内用メモ。画面には出さない）
+- `text` には改行（JSON では `\n`）を入れて、言葉カードと共有の画像カードでの改行位置を指定できる（行の間に1つずつ。先頭・末尾・空行は不可）
+  - 一覧・お気に入りのカード、検索、通知の本文では改行を取り除いて1行にする。コピーと文字での共有では改行を全角スペースにする（`src/lib/quoteText.ts`）
+  - 画像カードでは、どの行も途中で折り返さない文字の大きさを優先する（20 未満になる長い行がある時だけ折り返す）
 - 起動時に `src/lib/content.ts` が必須項目・列挙値・id の連番を確かめる。`mood_tags` がマスター（`src/constants/moodTags.ts`）にあること、`person_id` が persons にあることはテストで確かめる
 - 今日・詳細の画面の並び：言葉カード（言葉・意味・人物）→ 保存／コピー／共有 → 言葉の背景 → たとえば → うんちく → 関連動画 → 関連することわざ → 人物紹介 → こんな時に
 - 一覧の検索の対象：人物名・言葉・意味・背景・たとえば・うんちく

@@ -1,5 +1,6 @@
 import type { Person, PersonCategory, Quote } from '../types';
 import type { DeliveredDay } from './delivery';
+import { quoteOneLine } from './quoteText';
 
 /**
  * 一覧画面（これまでの言葉）の検索・絞り込み。対象は配信記録（getDeliveryHistory の結果）だけなので、
@@ -74,7 +75,7 @@ export function searchDeliveredQuotes(
     const haystack = normalizeForSearch(
       [
         findPerson(q.person_id)?.name ?? '',
-        q.text,
+        quoteOneLine(q.text), // 改行をまたぐ語でも見つかるように
         q.meaning,
         q.background,
         q.example,

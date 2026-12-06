@@ -1,4 +1,5 @@
 import type { Person, Quote } from '../types';
+import { quoteLines, quoteSpaced } from './quoteText';
 
 /**
  * 共有の画像カードの寸法と文字の自動縮小。
@@ -12,15 +13,17 @@ export const SHARE_TEXT_MAX_HEIGHT = 168;
 export const SHARE_LINE_HEIGHT_RATIO = 1.55;
 export const SHARE_FONT_MAX = 30;
 export const SHARE_FONT_MIN = 13;
+/** 改行入りの言葉で「どの行も折り返さない」大きさを優先する時の下限（これより小さくなるなら折り返しを許す） */
+export const SHARE_FONT_NO_WRAP_MIN = 20;
 
-/** 画像に載せる本文（伝承は「と言われる」を添える） */
+/** 画像に載せる本文（伝承は「と言われる」を添える）。text の改行はそのまま残す */
 export function shareQuoteText(quote: Quote): string {
   return quote.verification === '伝承' ? `${quote.text}　と言われる` : quote.text;
 }
 
-/** 画像で共有できない時の文字列 */
+/** 画像で共有できない時の文字列（改行は全角スペースにする） */
 export function shareFallbackText(quote: Quote, person: Person | undefined): string {
-  const text = shareQuoteText(quote);
+  const text = quoteSpaced(shareQuoteText(quote));
   return person ? `${text} ── ${person.name} #今日の道しるべ` : `${text} #今日の道しるべ`;
 }
 
@@ -33,16 +36,25 @@ function textWidthEm(text: string): number {
 
 /**
  * 言葉がはみ出さない最大の文字サイズ。
- * 行数 = ceil(文字幅×サイズ ÷ 幅)（余裕を見て1割増し）、高さ = 行数 × 行の高さ。
+ * 改行で区切った行ごとに、行数 = ceil(文字幅×サイズ ÷ 幅)（余裕を見て1割増し）を足し、
+ * 高さ = 行数 × 行の高さ。
+ * 改行入りの言葉は、指定の位置以外で折り返さないよう、まず「どの行も1行に収まる」大きさを探す
+ * （SHARE_FONT_NO_WRAP_MIN 未満になる長い行がある時だけ、行の途中での折り返しを許す）。
  */
 export function fitShareFontSize(
   text: string,
   width: number = SHARE_CARD_SIZE - SHARE_CARD_PADDING * 2,
   maxHeight: number = SHARE_TEXT_MAX_HEIGHT,
 ): number {
-  const em = textWidthEm(text) * 1.1;
+  const ems = quoteLines(text).map((line) => textWidthEm(line) * 1.1);
+  if (ems.length > 1) {
+    for (let size = SHARE_FONT_MAX; size >= SHARE_FONT_NO_WRAP_MIN; size--) {
+      const noWrap = ems.every((em) => em * size <= width);
+      if (noWrap && ems.length * size * SHARE_LINE_HEIGHT_RATIO <= maxHeight) return size;
+    }
+  }
   for (let size = SHARE_FONT_MAX; size > SHARE_FONT_MIN; size--) {
-    const lines = Math.max(1, Math.ceil((em * size) / width));
+    const lines = ems.reduce((n, em) => n + Math.max(1, Math.ceil((em * size) / width)), 0);
     if (lines * size * SHARE_LINE_HEIGHT_RATIO <= maxHeight) return size;
   }
   return SHARE_FONT_MIN;

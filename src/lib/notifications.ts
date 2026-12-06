@@ -7,6 +7,7 @@ import type { Person, Quote } from '../types';
 import { getDeliverableQuotes, findPerson } from './content';
 import { dayNumberToDate, getTodayEntry, jstDayNumber } from './delivery';
 import { getDeliveryStartDate } from './devDate';
+import { quoteOneLine } from './quoteText';
 
 /**
  * 毎朝のお知らせ（ローカル通知）。
@@ -27,9 +28,9 @@ export function truncateText(text: string, max: number = NOTIFICATION_TEXT_LENGT
   return chars.length <= max ? text : `${chars.slice(0, max).join('')}…`;
 }
 
-/** 本文：「（言葉の冒頭30文字程度）── 人物名」 */
+/** 本文：「（言葉の冒頭30文字程度）── 人物名」。言葉の改行は取り除く */
 export function notificationBody(quote: Quote, person: Person | undefined): string {
-  const text = truncateText(quote.text);
+  const text = truncateText(quoteOneLine(quote.text));
   return person ? `${text} ── ${person.name}` : text;
 }
 
