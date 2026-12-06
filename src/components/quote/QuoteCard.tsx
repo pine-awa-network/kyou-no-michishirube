@@ -19,6 +19,10 @@ export function QuoteCard({ quote, person }: { quote: Quote; person: Person | un
         {isLegend && <ScaledText style={styles.legendNote}>　と言われる</ScaledText>}
       </ScaledText>
 
+      <View style={styles.meaningBlock}>
+        <ScaledText style={styles.meaning}>{quote.meaning}</ScaledText>
+      </View>
+
       <View style={styles.footer}>
         {person && <ScaledText style={styles.name}>{person.name}</ScaledText>}
         {credit !== '' && <ScaledText style={styles.credit}>{credit}</ScaledText>}
@@ -68,6 +72,14 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   legendNote: { fontSize: 13, color: colors.subText },
+  /** 言葉の下の細い区切り線＋意味（本文用の文字で、区画の本文より少し小さめ） */
+  meaningBlock: {
+    borderTopWidth: StyleSheet.hairlineWidth * 2,
+    borderTopColor: colors.quoteDivider,
+    paddingTop: spacing.md,
+    marginTop: -spacing.xs,
+  },
+  meaning: { fontSize: 14, lineHeight: 24, color: colors.text },
   footer: { gap: spacing.xs, alignItems: 'flex-start' },
   name: { fontFamily: fonts.serif, fontSize: 17, lineHeight: 26, color: colors.text },
   credit: { fontSize: 13, lineHeight: 20, color: colors.subText },

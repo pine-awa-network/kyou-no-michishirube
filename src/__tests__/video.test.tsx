@@ -51,7 +51,7 @@ describe('関連動画（video_url がある回）', () => {
     ).toBeTruthy();
     expect(screen.getByText('歴史的偉人が現代人を論破するアニメ【第３弾】')).toBeTruthy();
     expect(screen.getByText('ぴよぴーよ速報・YouTube')).toBeTruthy();
-    expect(screen.getByText('YouTubeで他の動画も探す（孔子 生涯）')).toBeTruthy();
+    expect(screen.getByText('YouTubeで他の動画も探す（孔子 論語）')).toBeTruthy();
     expect(screen.queryByTestId('youtube-player')).toBeNull();
   });
 
@@ -72,7 +72,7 @@ describe('関連動画（video_url がある回）', () => {
   it('サムネイルを読み込めない時は、検索ボタンに切り替わる', async () => {
     await render(<VideoSection quote={kongzi} />);
     await act(async () => fireEvent(screen.getByTestId('video-thumbnail'), 'error', { nativeEvent: { error: 'HTTP 404' } }));
-    expectSearchFallback('孔子 生涯');
+    expectSearchFallback('孔子 論語');
   });
 
   it('再生できない時（埋め込み不可・削除済みなど）は、検索ボタンに切り替わる', async () => {
@@ -80,7 +80,7 @@ describe('関連動画（video_url がある回）', () => {
     await layoutFrame();
     await fireEvent.press(screen.getByLabelText(/^動画を再生/));
     await act(async () => fireEvent(screen.getByTestId('youtube-player'), 'error', 'video_not_found'));
-    expectSearchFallback('孔子 生涯');
+    expectSearchFallback('孔子 論語');
   });
 
   it('検索ボタンを押すと YouTube の検索結果を開く', async () => {
@@ -88,7 +88,7 @@ describe('関連動画（video_url がある回）', () => {
     await render(<VideoSection quote={quoteWith({ video_url: undefined })} />);
     await fireEvent.press(screen.getByText('YouTubeで関連動画を探す'));
     expect(open).toHaveBeenCalledWith(
-      'https://www.youtube.com/results?search_query=%E5%AD%94%E5%AD%90%20%E7%94%9F%E6%B6%AF',
+      'https://www.youtube.com/results?search_query=%E5%AD%94%E5%AD%90%20%E8%AB%96%E8%AA%9E',
     );
     open.mockRestore();
   });
@@ -97,7 +97,7 @@ describe('関連動画（video_url がある回）', () => {
     await render(
       <VideoSection quote={quoteWith({ video_url: 'https://www.youtube.com/watch?v=TODO' })} />,
     );
-    expectSearchFallback('孔子 生涯');
+    expectSearchFallback('孔子 論語');
   });
 
   it('タイトル・チャンネル名がない時は「関連動画」「YouTube」', async () => {

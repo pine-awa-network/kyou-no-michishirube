@@ -40,11 +40,15 @@ describe('今日の画面', () => {
     expect(screen.getAllByText('孔子').length).toBeGreaterThan(0);
     expect(screen.getByText('思想家／『論語』衛霊公篇')).toBeTruthy();
     expect(screen.getByText('出典確認済み')).toBeTruthy();
-    for (const title of ['言葉の背景', 'うんちく', '関連することわざ', '人物紹介', 'こんな時に']) {
+    expect(
+      screen.getByText('失敗は誰にでもある。本当にいけないのは、失敗に気づいても直さないこと。'),
+    ).toBeTruthy();
+    expect(screen.getByText(/^仕事で書類の数字を間違えて提出してしまった。/)).toBeTruthy();
+    for (const title of ['言葉の背景', 'たとえば', 'うんちく', '関連することわざ', '人物紹介', 'こんな時に']) {
       expect(screen.getByText(title)).toBeTruthy();
     }
     expect(screen.getByText('おすすめの関連動画')).toBeTruthy();
-    expect(screen.getByText('YouTubeで他の動画も探す（孔子 生涯）')).toBeTruthy();
+    expect(screen.getByText('YouTubeで他の動画も探す（孔子 論語）')).toBeTruthy();
     expect(screen.getByText('失敗した時')).toBeTruthy();
   });
 
@@ -53,10 +57,10 @@ describe('今日の画面', () => {
     await render(<TodayScreen />);
 
     expect(screen.getByText('第2回')).toBeTruthy();
-    expect(screen.getByText('千日の稽古を鍛とし、万日の稽古を錬とす')).toBeTruthy();
+    expect(screen.getByText('論語と算盤は、甚だ遠くして甚だ近いもの')).toBeTruthy();
     expect(screen.getByText('関連動画')).toBeTruthy();
     expect(screen.getByText('YouTubeで関連動画を探す')).toBeTruthy();
-    expect(screen.getByText('検索ワード：宮本武蔵 五輪書')).toBeTruthy();
+    expect(screen.getByText('検索ワード：渋沢栄一 論語と算盤')).toBeTruthy();
     expect(
       screen.getByText('YouTubeが開きます。動画の内容はアプリが確認したものではありません。'),
     ).toBeTruthy();
@@ -67,14 +71,14 @@ describe('今日の画面', () => {
     await render(<TodayScreen />);
     expect(screen.getByText('12月3日（木）')).toBeTruthy();
     expect(screen.getByText('第3回')).toBeTruthy();
-    expect(screen.getByText('天は人の上に人を造らず人の下に人を造らずと云えり')).toBeTruthy();
-    expect(screen.getAllByText('福沢諭吉').length).toBeGreaterThan(0);
+    expect(screen.getByText('千日の稽古を鍛とし、万日の稽古を錬とす')).toBeTruthy();
+    expect(screen.getAllByText('宮本武蔵').length).toBeGreaterThan(0);
   });
 
-  it('4日目（12/4）はストックを使い切ったので第1回に戻る', async () => {
-    setJstNoon('2026-12-04');
+  it('31日目（12/31）はストック（30本）を使い切ったので第1回に戻る', async () => {
+    setJstNoon('2026-12-31');
     await render(<TodayScreen />);
-    expect(screen.getByText('12月4日（金）')).toBeTruthy();
+    expect(screen.getByText('12月31日（木）')).toBeTruthy();
     expect(screen.getByText('第1回')).toBeTruthy();
     expect(screen.getByText('過ちて改めざる、是を過ちと謂う')).toBeTruthy();
   });

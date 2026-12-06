@@ -29,7 +29,9 @@ export function parseQuotes(raw: unknown): Quote[] {
     const where = `quotes[${i}]`;
     for (const key of [
       'text',
+      'meaning',
       'background',
+      'example',
       'trivia',
       'proverb',
       'proverb_meaning',
@@ -43,7 +45,7 @@ export function parseQuotes(raw: unknown): Quote[] {
     if (!Array.isArray(q.mood_tags) || !q.mood_tags.every((t) => typeof t === 'string')) {
       fail(`${where}.mood_tags は文字列の配列にしてください`);
     }
-    for (const key of ['original_text', 'video_url', 'video_title', 'video_channel']) {
+    for (const key of ['original_text', 'video_url', 'video_title', 'video_channel', 'review_note']) {
       if (q[key] !== undefined && typeof q[key] !== 'string') fail(`${where}.${key} は文字列にしてください`);
     }
     if (!isOneOf(VERIFICATIONS, q.verification)) fail(`${where}.verification が不正です`);
@@ -75,10 +77,10 @@ export const allPersons: Person[] = parsePersons(personsJson);
 
 /**
  * 配信対象にする status。
- * 本番は「公開」のみ。開発中は確認用に「確認済み」も含める（「下書き」は常に除外）。
+ * 本番は「公開」のみ。開発中は確認用に「下書き」「確認済み」も含める（すべて表示）。
  */
 export function deliverableStatuses(isDev: boolean): readonly QuoteStatus[] {
-  return isDev ? ['確認済み', '公開'] : ['公開'];
+  return isDev ? QUOTE_STATUSES : ['公開'];
 }
 
 /**

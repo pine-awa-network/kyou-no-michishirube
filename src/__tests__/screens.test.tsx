@@ -75,9 +75,9 @@ describe('お気に入り画面', () => {
   });
 
   it('新しく登録した順に「人物名　第◯回」で並び、押すと詳細、アイコンで解除', async () => {
-    setJstNoon('2026-12-05');
+    setJstNoon('2026-12-12');
     await seedFavorites([
-      { id: 3, savedAt: 3000 },
+      { id: 10, savedAt: 3000 },
       { id: 1, savedAt: 1000 },
     ]);
     await render(<FavoritesScreen />);
@@ -88,14 +88,14 @@ describe('お気に入り画面', () => {
       '天は人の上に人を造らず人の下に人を造らずと云えり',
       '過ちて改めざる、是を過ちと謂う',
     ]);
-    expect(screen.getByText('福沢諭吉　第3回')).toBeTruthy();
+    expect(screen.getByText('福沢諭吉　第10回')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('過ちて改めざる、是を過ちと謂う'));
     expect(push).toHaveBeenCalledWith({ pathname: '/episode/[episode]', params: { episode: '1' } });
 
     await fireEvent.press(screen.getAllByLabelText('保存を解除')[0]!);
     expect(screen.getByText('1件')).toBeTruthy();
-    expect(screen.queryByText('福沢諭吉　第3回')).toBeNull();
+    expect(screen.queryByText('福沢諭吉　第10回')).toBeNull();
   });
 
   it('配信済みでない回は表示しない', async () => {
@@ -106,7 +106,7 @@ describe('お気に入り画面', () => {
     ]);
     await render(<FavoritesScreen />);
     expect(screen.getByText('1件')).toBeTruthy();
-    expect(screen.queryByText('千日の稽古を鍛とし、万日の稽古を錬とす')).toBeNull();
+    expect(screen.queryByText('論語と算盤は、甚だ遠くして甚だ近いもの')).toBeNull();
   });
 });
 
@@ -171,9 +171,14 @@ describe('一覧画面', () => {
     setJstNoon('2026-12-03');
     await render(<ListScreen />);
 
-    await fireEvent.press(screen.getByText('経営者'));
+    // 12/3 時点の配信済みは 孔子・渋沢栄一（経営者）・宮本武蔵。科学者（第4回 ニュートン）はまだ
+    await fireEvent.press(screen.getByText('科学者'));
     expect(screen.getByText('今月の言葉はまだありません。')).toBeTruthy();
-    expect(screen.getByRole('button', { name: '経営者', selected: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '科学者', selected: true })).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('経営者'));
+    expect(screen.getByText('第2回')).toBeTruthy();
+    expect(screen.queryByText('第3回・今日')).toBeNull();
 
     await fireEvent.press(screen.getByText('偉人・思想家'));
     expect(screen.getByText('第3回・今日')).toBeTruthy();
@@ -182,14 +187,17 @@ describe('一覧画面', () => {
 
 describe('詳細画面', () => {
   it('配信済みの回を今日の画面と同じ構成で表示する（日付つき）', async () => {
-    setJstNoon('2026-12-05');
-    params.mockReturnValue({ episode: '3', date: '2026-12-03' });
+    setJstNoon('2026-12-12');
+    params.mockReturnValue({ episode: '10', date: '2026-12-10' });
     await render(<EpisodeScreen />);
 
-    expect(screen.getByText('12月3日（木）')).toBeTruthy();
-    expect(screen.getByText('第3回')).toBeTruthy();
+    expect(screen.getByText('12月10日（木）')).toBeTruthy();
+    expect(screen.getByText('第10回')).toBeTruthy();
     expect(screen.getByText('天は人の上に人を造らず人の下に人を造らずと云えり')).toBeTruthy();
-    for (const title of ['言葉の背景', 'うんちく', '関連することわざ', '人物紹介', 'こんな時に']) {
+    expect(
+      screen.getByText('人は生まれながらに平等。差がつくのは、学ぶかどうかによる。'),
+    ).toBeTruthy();
+    for (const title of ['言葉の背景', 'たとえば', 'うんちく', '関連することわざ', '人物紹介', 'こんな時に']) {
       expect(screen.getByText(title)).toBeTruthy();
     }
     expect(screen.getByText('保存')).toBeTruthy();
@@ -197,7 +205,7 @@ describe('詳細画面', () => {
 
   it('未来の回は表示しない', async () => {
     setJstNoon('2026-12-01');
-    params.mockReturnValue({ episode: '3' });
+    params.mockReturnValue({ episode: '10' });
     await render(<EpisodeScreen />);
     expect(screen.getByText('この回はまだ配信されていません。')).toBeTruthy();
     expect(screen.queryByText('天は人の上に人を造らず人の下に人を造らずと云えり')).toBeNull();
@@ -205,7 +213,7 @@ describe('詳細画面', () => {
 
   it('配信記録にない日付は表示しない（回だけ出す）', async () => {
     setJstNoon('2026-12-05');
-    params.mockReturnValue({ episode: '3', date: '2026-12-04' }); // 12/4 は第1回
+    params.mockReturnValue({ episode: '3', date: '2026-12-04' }); // 12/4 は第4回
     await render(<EpisodeScreen />);
     expect(screen.queryByText('12月4日（金）')).toBeNull();
     expect(screen.getByText('第3回')).toBeTruthy();
@@ -245,10 +253,11 @@ describe('気分から探す', () => {
 
   it('タグ別一覧: 配信済みの言葉だけを1件ずつ', async () => {
     setJstNoon('2026-12-05');
-    toggleDevStartDate(); // 9/1 開始 → 武蔵の回は何度も配信済み
+    toggleDevStartDate(); // 9/1 開始 → 30本すべてが配信済み（武蔵の回は何度も）
     params.mockReturnValue({ tag: '疲れた時' });
     await render(<MoodTagScreen />);
-    expect(screen.getByText('1件')).toBeTruthy();
+    // 「疲れた時」は 第3回 宮本武蔵・第22回 エジソン・第29回 二宮尊徳
+    expect(screen.getByText('3件')).toBeTruthy();
     expect(screen.getAllByText('千日の稽古を鍛とし、万日の稽古を錬とす')).toHaveLength(1);
   });
 

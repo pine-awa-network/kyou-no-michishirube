@@ -14,7 +14,9 @@ const quote = (id: number, person_id: number, text: string, extra: Partial<Quote
   id,
   person_id,
   text,
+  meaning: '',
   background: '',
+  example: '',
   trivia: '',
   proverb: '',
   proverb_meaning: '',
@@ -29,7 +31,11 @@ const quote = (id: number, person_id: number, text: string, extra: Partial<Quote
 const quotes: Quote[] = [
   quote(1, 1, '過ちて改めざる、是を過ちと謂う', { background: '『論語』衛霊公篇の一節' }),
   quote(2, 2, '素直な心で', { trivia: 'Panasonic の創業者' }),
-  quote(3, 3, '小さなことを積み重ねる', { background: '努力の大切さ' }),
+  quote(3, 3, '小さなことを積み重ねる', {
+    background: '努力の大切さ',
+    meaning: '一歩ずつ進めばよい',
+    example: '毎日10分の英語の勉強',
+  }),
 ];
 
 // 12/1 開始・12/7 時点 → 1,2,3,1,2,3,1（新しい順では 1,3,2,1,3,2,1）
@@ -46,6 +52,11 @@ describe('searchDeliveredQuotes', () => {
     expect(search('素直')).toEqual([2]);
     expect(search('論語')).toEqual([1]);
     expect(search('創業者')).toEqual([2]);
+  });
+
+  it('意味・たとえばでも探せる', () => {
+    expect(search('一歩ずつ')).toEqual([3]);
+    expect(search('英語')).toEqual([3]);
   });
 
   it('ループで何度も配信された言葉も1回だけ、いちばん新しい配信日で出す', () => {

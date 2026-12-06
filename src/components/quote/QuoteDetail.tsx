@@ -42,13 +42,17 @@ export function QuoteDetail({
 }) {
   return (
     <>
-      {/* 言葉カード */}
+      {/* 言葉カード（言葉・意味・人物） */}
       <QuoteCard quote={quote} person={person} />
       {/* 保存／コピー／共有 */}
       <ActionButtons quote={quote} person={person} deliveredIds={deliveredIds} />
       {/* 言葉の背景 */}
       <Section title="言葉の背景">
         <ScaledText style={sectionText.body}>{quote.background}</ScaledText>
+      </Section>
+      {/* たとえば */}
+      <Section title="たとえば">
+        <ScaledText style={sectionText.body}>{quote.example}</ScaledText>
       </Section>
       {/* うんちく */}
       <Section title="うんちく">

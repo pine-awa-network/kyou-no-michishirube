@@ -33,7 +33,8 @@ npm run check-videos # 関連動画のリンク切れチェック（手動。ア
 | `src/lib/youtube.ts` | 動画 ID の取り出し・サムネイル・検索 URL |
 | `scripts/` | 開発用ビルドのスクリプト（Windows）・動画のリンク切れチェック |
 | `plugins/` | config plugin（Windows のローカルビルド用） |
-| `assets/data/` | `quotes.json` / `persons.json` |
+| `assets/data/` | `quotes.json` / `persons.json`（アプリに同梱するデータ） |
+| `content-drafts/` | コンテンツの下書きの記録（`quotes_1-30.json` など）。アプリからは読み込まない（同梱されない） |
 
 ## 配信の仕組み
 
@@ -41,7 +42,16 @@ npm run check-videos # 関連動画のリンク切れチェック（手動。ア
 - 端末のタイムゾーンに関係なく日本時間（UTC+9）で計算する
 - 開始日より前は第1回。ストックを使い切ったら第1回に戻る
 - 未来の回を取り出す関数は用意していない（`getTodayEntry` と、一覧用の `getDeliveredEntries` のみ）
-- 配信対象の status：本番は「公開」のみ、開発中は「確認済み」も含む（「下書き」は常に除外）
+- 配信対象の status：本番は「公開」のみ、開発中は「下書き」「確認済み」も含めてすべて
+  - いまの30本はすべて「下書き」なので、本番ビルドでは何も配信されない（公開前に status を「公開」にする）
+
+## 言葉のデータ（quotes.json）
+
+- 必須：`text`（言葉）・`meaning`（意味）・`background`（言葉の背景）・`example`（たとえば）・`trivia`（うんちく）・`proverb` / `proverb_meaning`（関連することわざ）・`mood_tags`・`source`・`verification`・`status`・`video_query`
+- 任意：`original_text`・`video_url` / `video_title` / `video_channel`・`review_note`（社内用メモ。画面には出さない）
+- 起動時に `src/lib/content.ts` が必須項目・列挙値・id の連番を確かめる。`mood_tags` がマスター（`src/constants/moodTags.ts`）にあること、`person_id` が persons にあることはテストで確かめる
+- 今日・詳細の画面の並び：言葉カード（言葉・意味・人物）→ 保存／コピー／共有 → 言葉の背景 → たとえば → うんちく → 関連動画 → 関連することわざ → 人物紹介 → こんな時に
+- 一覧の検索の対象：人物名・言葉・意味・背景・たとえば・うんちく
 
 ## 開発中の日付切り替え
 

@@ -18,6 +18,8 @@ export const colors = {
   selected: '#1E3350',
   /** 枠線 */
   border: '#D5DBE2',
+  /** 言葉カードの中の区切り線（言葉と意味の間） */
+  quoteDivider: '#DCC7A3',
   /** アクセント・選択中の上に載せる文字 */
   onAccent: '#FFFFFF',
   /** 仮枠（サムネイル等）の灰色 */

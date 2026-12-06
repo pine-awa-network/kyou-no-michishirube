@@ -21,7 +21,11 @@ export type Quote = {
   person_id: number;
   text: string;
   original_text?: string;
+  /** 意味（言葉カードの中、言葉の直下に出す短い言い換え） */
+  meaning: string;
   background: string;
+  /** たとえば（身近な場面にあてはめた例） */
+  example: string;
   trivia: string;
   proverb: string;
   proverb_meaning: string;
@@ -37,6 +41,8 @@ export type Quote = {
   video_title?: string;
   /** 関連動画のチャンネル名（表示用） */
   video_channel?: string;
+  /** 社内用メモ（確認事項など）。画面には出さない */
+  review_note?: string;
 };
 
 /** assets/data/persons.json の1件 */

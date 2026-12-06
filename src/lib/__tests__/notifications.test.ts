@@ -19,7 +19,9 @@ const quote = (id: number, text: string): Quote => ({
   id,
   person_id: id,
   text,
+  meaning: '',
   background: '',
+  example: '',
   trivia: '',
   proverb: '',
   proverb_meaning: '',
@@ -59,8 +61,8 @@ describe('通知の本文', () => {
   });
 
   it('同梱データ（福沢諭吉）の本文', () => {
-    const q = { ...quote(3, '天は人の上に人を造らず人の下に人を造らずと云えり'), person_id: 3 };
-    expect(notificationBody(q, findPerson(3))).toBe(
+    const q = { ...quote(10, '天は人の上に人を造らず人の下に人を造らずと云えり'), person_id: 10 };
+    expect(notificationBody(q, findPerson(10))).toBe(
       '天は人の上に人を造らず人の下に人を造らずと云えり ── 福沢諭吉',
     );
   });

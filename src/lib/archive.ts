@@ -55,7 +55,7 @@ export function normalizeForSearch(s: string): string {
 }
 
 /**
- * 人物名・言葉本文・背景・うんちくから探す（空白区切りの語はすべて含むものだけ＝AND）。
+ * 人物名・言葉本文・意味・背景・たとえば・うんちくから探す（空白区切りの語はすべて含むものだけ＝AND）。
  * 同じ言葉がループで何度も配信されていても、結果には1回だけ（いちばん新しい配信日）出す。
  * 入力の並び（新しい順）を保つ。空の検索語は空の結果。
  */
@@ -72,7 +72,14 @@ export function searchDeliveredQuotes(
     const q = day.item;
     if (seen.has(q.id)) continue;
     const haystack = normalizeForSearch(
-      [findPerson(q.person_id)?.name ?? '', q.text, q.background, q.trivia].join('\n'),
+      [
+        findPerson(q.person_id)?.name ?? '',
+        q.text,
+        q.meaning,
+        q.background,
+        q.example,
+        q.trivia,
+      ].join('\n'),
     );
     if (terms.every((t) => haystack.includes(t))) {
       seen.add(q.id);
