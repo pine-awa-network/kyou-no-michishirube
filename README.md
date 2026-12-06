@@ -7,8 +7,9 @@
 
 ```bash
 npm install
-npm run android      # USB 接続の実機に開発用ビルドを入れて起動（scripts/run-android.ps1）
-npm start            # Metro だけ起動（開発用ビルドがインストール済みで、ネイティブ側に変更がないとき）
+npx expo start --dev-client  # Metro だけ起動（実機に開発用ビルドがインストール済みのとき。ふだんはこれ）
+npx eas-cli@latest build --profile development --platform android --no-wait  # 開発用ビルドを EAS（クラウド）で作る
+npm run build-icons  # アイコン一式を assets/icon-source/icon.svg から書き出す
 npm run typecheck    # tsc --noEmit
 npm run lint         # ESLint
 npm test             # jest
@@ -51,29 +52,54 @@ npm run check-videos # 関連動画のリンク切れチェック（手動。ア
 ## 開発用ビルド（dev-client）
 
 広告・動画プレーヤーなどネイティブのライブラリを使うため、**Expo Go では動かない**。開発用ビルド（expo-dev-client）を使う。
-ビルドは手元の PC で行う（`npx expo run:android`）。`android/` は自動生成なので Git には入れない・手で編集しない。
+**開発用ビルドは EAS Build（クラウド）で作る。** 手元の PC（メモリ 8GB）での Gradle ビルドはメモリ不足で落ちるため行わない。
+`android/` は自動生成なので Git には入れない・手で編集しない（EAS は `.gitignore` に従ってアップロードせず、クラウドで生成する）。
 
-### はじめに一度だけ
+### EAS で作って実機に入れる
+
+1. `npx eas-cli@latest build --profile development --platform android --no-wait`（20〜25 分ほど。状態は `npx eas-cli@latest build:list --limit 1` か、表示される URL で確認）
+2. できた APK をダウンロードし、USB でつないだ端末に `adb install -r <APK>`
+   （端末のブラウザで EAS のビルドページを開いて入れてもよい）
+   - `INSTALL_FAILED_UPDATE_INCOMPATIBLE` と出たら、端末のアプリが別の署名鍵（以前のローカルビルドなど）で入っている。
+     アンインストールしてから入れ直す（端末内のお気に入り・設定は消える）
+3. `adb reverse tcp:8081 tcp:8081` → `npx expo start --dev-client` → 端末の開発用ビルドで `http://localhost:8081` を開く
+
+### 開発用ビルドを作り直す必要があるとき
+
+JS・TypeScript・画面・`assets/data/` の JSON の変更は、Metro だけで反映される（作り直し不要）。次のときは作り直す。
+
+- ネイティブのコードを含むライブラリを追加・削除・更新したとき（`npx expo install` で入れたもの。Expo SDK の更新を含む）
+- `app.json` / `app.config.js` を変えたとき（アイコン・スプラッシュ・通知アイコン・パッケージ名・権限・plugins など）
+- `plugins/` の config plugin を変えたとき
+- `src/constants/admob.json` の `androidAppId`（AdMob のアプリ ID）を変えたとき
+- アイコン・スプラッシュ・通知アイコンの画像（`assets/images/`）を変えたとき
+- `package.json` の `expo.autolinking` など、ネイティブのビルド設定を変えたとき
+
+迷ったら `npx expo-doctor` で確認し、ネイティブ側に関わる変更なら作り直す。
+
+### ローカルビルド（参考。この PC では使わない）
 
 - JDK 17（Temurin 17。`C:\Program Files\Eclipse Adoptium\jdk-17*`）と Android SDK（`%LOCALAPPDATA%\Android\Sdk`）を入れる
 - Android SDK に CMake 3.31.6 を入れる（`sdkmanager "cmake;3.31.6"`。Windows の長いパス対策。`plugins/with-windows-cmake.js`）
 - システムの環境変数（`JAVA_HOME` など）は変えない。`scripts/android-env.ps1` がそのシェルの中だけで設定する
   （別の JDK・SDK を使うときは、読み込む前に `$KNN_JAVA_HOME` / `$KNN_ANDROID_HOME` を設定）
 
-### 実機に入れて起動する
-
-1. 端末の USB デバッグをオンにして USB でつなぐ（`adb devices` で `device` と出ること。`unauthorized` なら端末側で許可）
-2. `npm run android`
-   - ネイティブビルド → インストール → Gradle を停止（メモリ解放）→ Metro を起動して実機の開発用ビルドを開く
-   - 終了は Ctrl+C
-3. 2 回目以降、ネイティブ側（ライブラリ・`app.json`・`app.config.js`・`src/constants/admob.json` のアプリ ID）を変えていなければ `npm start` だけでよい
-   （USB 接続なら `adb reverse tcp:8081 tcp:8081` をしてから、端末の開発用ビルドで `http://localhost:8081` を開く）
+- メモリに余裕のある PC でだけ: `npm run android`（`scripts/run-android.ps1`。ネイティブビルド → インストール → Gradle 停止 → Metro 起動）
+- ローカルビルドはデバッグ用の署名鍵、EAS は EAS の署名鍵で署名するため、入れ替えるときはアンインストールが必要
 
 ### EAS
 
 - プロジェクト: `@pa-network/kyou-no-michishirube`（`app.json` の `extra.eas.projectId`）
 - `eas.json` のプロファイル: `development`（開発用ビルドの APK）・`preview`（APK）・`production`（AAB、versionCode は EAS のリモート管理）
-- EAS で開発用ビルドを作る場合: `npx eas-cli@latest build --profile development --platform android`
+- Android の署名鍵（keystore）は EAS のサーバーで管理（初回ビルドで作成）
+
+## アイコン
+
+- 元データは `assets/icon-source/icon.svg`（108×108、Android のアダプティブアイコンと同じ座標）。編集したら `npm run build-icons`
+- スクリプトは「道」を Noto Serif JP 700 で輪郭化し、`@resvg/resvg-js` で `assets/images/` に PNG を書き出す（ブラウザは使わない）。
+  丸型マスク・スプラッシュの円からはみ出すと失敗する
+- 見え方の確認は `assets/icon-source/preview.html`（単体で開ける）
+- 画像を変えたら開発用ビルドの作り直しが必要
 
 ## 広告
 
