@@ -1,3 +1,5 @@
+import personsJson from '../../../assets/data/persons.json';
+import quotesJson from '../../../assets/data/quotes.json';
 import { findUnknownMoodTags } from '../../constants/moodTags';
 import {
   allPersons,
@@ -9,19 +11,33 @@ import {
 } from '../content';
 
 describe('同梱データ', () => {
-  it('quotes は id 順で30件、persons は29人', () => {
-    expect(allQuotes.map((q) => q.id)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
-    expect(allPersons).toHaveLength(29);
-    expect(new Set(allPersons.map((p) => p.id)).size).toBe(29);
+  it('quotes は id 順で60件、persons は54人（id 1〜54）', () => {
+    expect(allQuotes.map((q) => q.id)).toEqual(Array.from({ length: 60 }, (_, i) => i + 1));
+    expect(allPersons.map((p) => p.id)).toEqual(Array.from({ length: 54 }, (_, i) => i + 1));
   });
 
-  it('person_id はすべて persons に存在する', () => {
+  it('quotes・persons とも id の重複がない', () => {
+    // parseQuotes は id を並べ替えて連番を確かめるため、元の JSON の並びでも重複を直接確かめる
+    const quoteIds = (quotesJson as { id: number }[]).map((q) => q.id);
+    const personIds = (personsJson as { id: number }[]).map((p) => p.id);
+    expect(quoteIds).toHaveLength(60);
+    expect(new Set(quoteIds).size).toBe(quoteIds.length);
+    expect(new Set(personIds).size).toBe(personIds.length);
+  });
+
+  it('全60件の person_id がすべて persons に存在する', () => {
     const missing = allQuotes.filter((q) => !findPerson(q.person_id)).map((q) => q.id);
     expect(missing).toEqual([]);
   });
 
-  it('mood_tags にマスターにない値がない', () => {
+  it('既存の人物を参照する回（第32・60回=渋沢栄一、第39回=カーネギー、第50回=フランクリン、第58回=孔子）', () => {
+    const personOf = (id: number) => allQuotes.find((q) => q.id === id)?.person_id;
+    expect([32, 39, 50, 58, 60].map(personOf)).toEqual([2, 11, 5, 1, 2]);
+  });
+
+  it('全60件の mood_tags が12個のマスターに含まれる（空でない）', () => {
     expect(findUnknownMoodTags(allQuotes)).toEqual([]);
+    expect(allQuotes.filter((q) => q.mood_tags.length === 0).map((q) => q.id)).toEqual([]);
   });
 
   it('意味・たとえばはすべて入っている', () => {
@@ -48,8 +64,9 @@ describe('配信対象の status', () => {
     expect(deliverableStatuses(true)).toEqual(['下書き', '確認済み', '公開']);
   });
 
-  it('いまは30件すべて「下書き」なので、開発中は30件・本番は0件', () => {
-    expect(getDeliverableQuotes(true)).toHaveLength(30);
+  it('いまは60件すべて「下書き」なので、開発中は60件・本番は0件', () => {
+    expect(allQuotes.filter((q) => q.status !== '下書き').map((q) => q.id)).toEqual([]);
+    expect(getDeliverableQuotes(true)).toHaveLength(60);
     expect(getDeliverableQuotes(false)).toHaveLength(0);
   });
 });

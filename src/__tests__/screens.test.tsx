@@ -253,11 +253,11 @@ describe('気分から探す', () => {
 
   it('タグ別一覧: 配信済みの言葉だけを1件ずつ', async () => {
     setJstNoon('2026-12-05');
-    toggleDevStartDate(); // 9/1 開始 → 30本すべてが配信済み（武蔵の回は何度も）
+    toggleDevStartDate(); // 9/1 開始 → 60本すべてが配信済み（武蔵の回は2回）
     params.mockReturnValue({ tag: '疲れた時' });
     await render(<MoodTagScreen />);
-    // 「疲れた時」は 第3回 宮本武蔵・第22回 エジソン・第29回 二宮尊徳
-    expect(screen.getByText('3件')).toBeTruthy();
+    // 「疲れた時」は 第3・22・29・37・44・49・52・55・56回
+    expect(screen.getByText('9件')).toBeTruthy();
     expect(screen.getAllByText('千日の稽古を鍛とし、万日の稽古を錬とす')).toHaveLength(1);
   });
 

@@ -75,10 +75,18 @@ describe('今日の画面', () => {
     expect(screen.getAllByText('宮本武蔵').length).toBeGreaterThan(0);
   });
 
-  it('31日目（12/31）はストック（30本）を使い切ったので第1回に戻る', async () => {
+  it('31日目（12/31）は第31回', async () => {
     setJstNoon('2026-12-31');
     await render(<TodayScreen />);
     expect(screen.getByText('12月31日（木）')).toBeTruthy();
+    expect(screen.getByText('第31回')).toBeTruthy();
+    expect(screen.getByText('天の時は地の利に如かず、地の利は人の和に如かず')).toBeTruthy();
+  });
+
+  it('61日目（1/30）はストック（60本）を使い切ったので第1回に戻る', async () => {
+    setJstNoon('2027-01-30');
+    await render(<TodayScreen />);
+    expect(screen.getByText('1月30日（土）')).toBeTruthy();
     expect(screen.getByText('第1回')).toBeTruthy();
     expect(screen.getByText('過ちて改めざる、是を過ちと謂う')).toBeTruthy();
   });
