@@ -102,7 +102,7 @@ describe('1行にまとめる所（コピー・文字での共有・通知・検
   });
 
   it('検索は改行・スペースをまたいでも見つかる', () => {
-    // 9/1 開始・12/5 時点（96日目）→ 90本すべて配信済み
+    // 9/1 開始・12/5 時点（96日目）→ 第1〜96回が配信済み
     const history = getDeliveryHistory(allQuotes, new Date('2026-12-05T03:00:00Z'), '2026-09-01');
     const ids = (query: string) =>
       searchDeliveredQuotes(history, query, findPerson).map((d) => d.item.id);
