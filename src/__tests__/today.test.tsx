@@ -84,10 +84,17 @@ describe('今日の画面', () => {
     expect(screen.getByText('天の時は地の利に如かず、\n地の利は人の和に如かず')).toBeTruthy();
   });
 
-  it('61日目（1/30）はストック（60本）を使い切ったので第1回に戻る', async () => {
-    setJstNoon('2027-01-30');
+  it('90日目（2/28）は第90回', async () => {
+    setJstNoon('2027-02-28');
     await render(<TodayScreen />);
-    expect(screen.getByText('1月30日（土）')).toBeTruthy();
+    expect(screen.getByText('2月28日（日）')).toBeTruthy();
+    expect(screen.getByText('第90回')).toBeTruthy();
+  });
+
+  it('91日目（3/1）はストック（90本）を使い切ったので第1回に戻る', async () => {
+    setJstNoon('2027-03-01');
+    await render(<TodayScreen />);
+    expect(screen.getByText('3月1日（月）')).toBeTruthy();
     expect(screen.getByText('第1回')).toBeTruthy();
     expect(screen.getByText('過ちて改めざる、是を過ちと謂う')).toBeTruthy();
   });

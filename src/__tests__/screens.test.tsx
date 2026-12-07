@@ -253,11 +253,11 @@ describe('気分から探す', () => {
 
   it('タグ別一覧: 配信済みの言葉だけを1件ずつ', async () => {
     setJstNoon('2026-12-05');
-    toggleDevStartDate(); // 9/1 開始 → 60本すべてが配信済み（武蔵の回は2回）
+    toggleDevStartDate(); // 9/1 開始・12/5 は96日目 → 90本すべてが配信済み（第1〜6回は2回。武蔵の回も2回）
     params.mockReturnValue({ tag: '疲れた時' });
     await render(<MoodTagScreen />);
-    // 「疲れた時」は 第3・22・29・37・44・49・52・55・56回
-    expect(screen.getByText('9件')).toBeTruthy();
+    // 「疲れた時」は 第3・22・29・37・44・49・52・55・56・68・70・75・80・83・86回
+    expect(screen.getByText('15件')).toBeTruthy();
     expect(screen.getAllByText('千日の稽古を鍛とし、万日の稽古を錬とす')).toHaveLength(1);
   });
 
