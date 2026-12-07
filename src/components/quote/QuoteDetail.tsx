@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ScaledText } from '../ScaledText';
 import { openMoodTag } from '../../lib/navigation';
+import { splitParagraphs } from '../../lib/paragraphs';
 import { colors, fonts, radius, spacing } from '../../theme';
 import type { Person, Quote } from '../../types';
 import { ActionButtons } from './ActionButtons';
@@ -28,6 +29,19 @@ export function EpisodeDateRow({
   );
 }
 
+/** 句点ごとに段落を分けた本文（段落の間は行間の半分ほど空ける） */
+function Paragraphs({ text }: { text: string }) {
+  return (
+    <View style={styles.paragraphs}>
+      {splitParagraphs(text).map((p, i) => (
+        <ScaledText key={i} style={sectionText.body}>
+          {p}
+        </ScaledText>
+      ))}
+    </View>
+  );
+}
+
 /**
  * 1回分の本体（言葉カード〜こんな時に）。今日の画面と詳細画面で共通に使う。
  */
@@ -48,11 +62,11 @@ export function QuoteDetail({
       <ActionButtons quote={quote} person={person} deliveredIds={deliveredIds} />
       {/* 言葉の背景 */}
       <Section title="言葉の背景">
-        <ScaledText style={sectionText.body}>{quote.background}</ScaledText>
+        <Paragraphs text={quote.background} />
       </Section>
       {/* たとえば */}
       <Section title="たとえば">
-        <ScaledText style={sectionText.body}>{quote.example}</ScaledText>
+        <Paragraphs text={quote.example} />
       </Section>
       {/* うんちく */}
       <Section title="うんちく">
@@ -99,6 +113,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   episodeText: { fontWeight: '700', fontSize: 12, color: colors.onAccent },
+  paragraphs: { gap: 7 },
   proverb: { fontFamily: fonts.serif, fontSize: 19, lineHeight: 30, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chipPressed: { opacity: 0.7 },
