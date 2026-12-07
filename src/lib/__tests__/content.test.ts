@@ -80,6 +80,25 @@ describe('同梱データ', () => {
     ).toEqual([]);
   });
 
+  it('改行の入れ方の確認（第91〜120回）', () => {
+    const text = (id: number) => allQuotes.find((q) => q.id === id)?.text;
+    // 第93回は俳句として3行（スペースなし）
+    expect(text(93)).toBe('やせ蛙\nまけるな一茶\n是に有');
+    // 第99回は短歌。元の全角スペース2か所は「全角スペース＋改行」、「えらく」の後はスペースなしの改行
+    expect(text(99)).toBe('友がみなわれよりえらく\n見ゆる日よ　\n花を買ひ来て　\n妻としたしむ');
+    expect(text(99)?.match(/　\n/g)).toHaveLength(2);
+    expect(text(99)?.match(/[^　]\n/g)).toHaveLength(1);
+    expect(
+      [91, 92, 97, 102, 103, 107, 109, 114, 116, 120].filter((id) => text(id)?.includes('\n')),
+    ).toEqual([]);
+    // 改行を入れた回は、どの行も12字以内（行末の全角スペースは数えない）
+    const over = allQuotes
+      .filter((q) => q.id >= 91 && q.text.includes('\n'))
+      .filter((q) => q.text.split('\n').some((l) => [...l.replace(/　+$/, '')].length > 12))
+      .map((q) => q.id);
+    expect(over).toEqual([]);
+  });
+
   it('意味・たとえばはすべて入っている', () => {
     for (const q of allQuotes) {
       expect(q.meaning).not.toBe('');
