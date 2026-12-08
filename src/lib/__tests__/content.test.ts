@@ -165,6 +165,19 @@ describe('同梱データ', () => {
     ).toEqual([152, 157, 164, 165, 166, 180]);
   });
 
+  it('関連することわざは全件で重なっていない（空白・句読点の違いは同じとみなす）', () => {
+    const norm = (s: string) => s.replace(/[\s　、。・「」]/g, '');
+    const firstId = new Map<string, number>();
+    const dups: string[] = [];
+    for (const q of allQuotes) {
+      const key = norm(q.proverb);
+      const prev = firstId.get(key);
+      if (prev !== undefined) dups.push(`第${q.id}回＝第${prev}回（${q.proverb}）`);
+      else firstId.set(key, q.id);
+    }
+    expect(dups).toEqual([]);
+  });
+
   it('意味・たとえばはすべて入っている', () => {
     for (const q of allQuotes) {
       expect(q.meaning).not.toBe('');
