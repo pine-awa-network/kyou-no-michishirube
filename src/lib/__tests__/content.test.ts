@@ -13,28 +13,28 @@ import {
 } from '../content';
 
 describe('同梱データ', () => {
-  it('quotes は id 順で150件、persons は142人（id 1〜142）', () => {
-    expect(allQuotes.map((q) => q.id)).toEqual(Array.from({ length: 150 }, (_, i) => i + 1));
-    expect(allPersons.map((p) => p.id)).toEqual(Array.from({ length: 142 }, (_, i) => i + 1));
+  it('quotes は id 順で180件、persons は171人（id 1〜171）', () => {
+    expect(allQuotes.map((q) => q.id)).toEqual(Array.from({ length: 180 }, (_, i) => i + 1));
+    expect(allPersons.map((p) => p.id)).toEqual(Array.from({ length: 171 }, (_, i) => i + 1));
   });
 
   it('quotes・persons とも id の重複がない', () => {
     // parseQuotes は id を並べ替えて連番を確かめるため、元の JSON の並びでも重複を直接確かめる
     const quoteIds = (quotesJson as { id: number }[]).map((q) => q.id);
     const personIds = (personsJson as { id: number }[]).map((p) => p.id);
-    expect(quoteIds).toHaveLength(150);
+    expect(quoteIds).toHaveLength(180);
     expect(new Set(quoteIds).size).toBe(quoteIds.length);
     expect(new Set(personIds).size).toBe(personIds.length);
   });
 
-  it('全150件の person_id がすべて persons に存在する', () => {
+  it('全180件の person_id がすべて persons に存在する', () => {
     const missing = allQuotes.filter((q) => !findPerson(q.person_id)).map((q) => q.id);
     expect(missing).toEqual([]);
   });
 
-  it('既存の人物を参照する回（第32・60・120回=渋沢栄一、第39回=カーネギー、第50回=フランクリン、第58回=孔子、第138回=豊田佐吉）', () => {
+  it('既存の人物を参照する回（第32・60・120回=渋沢栄一、第39回=カーネギー、第50回=フランクリン、第58回=孔子、第138回=豊田佐吉、第156回=嘉納治五郎）', () => {
     const personOf = (id: number) => allQuotes.find((q) => q.id === id)?.person_id;
-    expect([32, 39, 50, 58, 60, 120, 138].map(personOf)).toEqual([2, 11, 5, 1, 2, 2, 22]);
+    expect([32, 39, 50, 58, 60, 120, 138, 156].map(personOf)).toEqual([2, 11, 5, 1, 2, 2, 22, 16]);
   });
 
   it('第61〜90回はすべて新しい人物（id 55〜84 を順に参照）', () => {
@@ -60,15 +60,22 @@ describe('同梱データ', () => {
     expect(personIds).toEqual(Array.from({ length: 29 }, (_, i) => i + 114));
   });
 
-  it('全150件の mood_tags が12個のマスターに含まれる（空でない）', () => {
+  it('第151〜180回は第156回（嘉納治五郎）を除いてすべて新しい人物（id 143〜171 を順に参照）', () => {
+    const personIds = allQuotes
+      .filter((q) => q.id >= 151 && q.id <= 180 && q.id !== 156)
+      .map((q) => q.person_id);
+    expect(personIds).toEqual(Array.from({ length: 29 }, (_, i) => i + 143));
+  });
+
+  it('全180件の mood_tags が12個のマスターに含まれる（空でない）', () => {
     expect(findUnknownMoodTags(allQuotes)).toEqual([]);
     expect(allQuotes.filter((q) => q.mood_tags.length === 0).map((q) => q.id)).toEqual([]);
   });
 
-  it('全150件、改行（\\n）を取り除くと改行を入れる前の言葉と一字一句同じ（全角スペースも含めて比べる）', () => {
+  it('全180件、改行（\\n）を取り除くと改行を入れる前の言葉と一字一句同じ（全角スペースも含めて比べる）', () => {
     // fixtures/quoteOneLineTexts.json は改行を入れる前の言葉。言葉そのものを直す時はこちらも直す
     const expected = quoteOneLineTexts as Record<string, string>;
-    expect(Object.keys(expected)).toHaveLength(150);
+    expect(Object.keys(expected)).toHaveLength(180);
     const mismatched = allQuotes
       .filter((q) => quoteOneLine(q.text) !== expected[String(q.id)])
       .map((q) => ({ id: q.id, actual: quoteOneLine(q.text), expected: expected[String(q.id)] }));
@@ -125,7 +132,7 @@ describe('同梱データ', () => {
     // 上の8回以外はすべて改行を入れた
     expect(
       allQuotes
-        .filter((q) => q.id >= 121 && !q.text.includes('\n'))
+        .filter((q) => q.id >= 121 && q.id <= 150 && !q.text.includes('\n'))
         .map((q) => q.id),
     ).toEqual([128, 129, 130, 137, 142, 144, 147, 149]);
   });
@@ -154,9 +161,9 @@ describe('配信対象の status', () => {
     expect(deliverableStatuses(true)).toEqual(['下書き', '確認済み', '公開']);
   });
 
-  it('いまは150件すべて「下書き」なので、開発中は150件・本番は0件', () => {
+  it('いまは180件すべて「下書き」なので、開発中は180件・本番は0件', () => {
     expect(allQuotes.filter((q) => q.status !== '下書き').map((q) => q.id)).toEqual([]);
-    expect(getDeliverableQuotes(true)).toHaveLength(150);
+    expect(getDeliverableQuotes(true)).toHaveLength(180);
     expect(getDeliverableQuotes(false)).toHaveLength(0);
   });
 });

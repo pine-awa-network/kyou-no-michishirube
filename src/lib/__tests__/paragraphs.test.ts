@@ -46,9 +46,9 @@ describe('句点ごとの段落分け（splitParagraphs）', () => {
   });
 });
 
-describe('全150件の background と example', () => {
+describe('全180件の background と example', () => {
   it('段落を全部つなぐと元の文と同じで、どの段落も句点（または閉じかっこ）で終わる', () => {
-    expect(allQuotes).toHaveLength(150);
+    expect(allQuotes).toHaveLength(180);
     for (const q of allQuotes) {
       for (const text of [q.background, q.example]) {
         const ps = splitParagraphs(text);
