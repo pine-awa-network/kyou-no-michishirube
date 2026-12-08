@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { ScaledText } from '../ScaledText';
 import { colors, fonts, radius, spacing } from '../../theme';
 
-/** 白いカードに明朝の見出しを載せた区画 */
+/** 白いカードに明朝（太字・琥珀）の見出しを載せた区画 */
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={styles.card}>
@@ -31,5 +31,6 @@ const styles = StyleSheet.create({
     padding: spacing.lg + 2,
     gap: spacing.md,
   },
-  title: { fontFamily: fonts.serif, fontSize: 17, lineHeight: 26, color: colors.text },
+  // 見出しは明朝の太字・琥珀。明朝の太さは fontFamily で切り替える（fontWeight は指定しない。theme.ts の fonts を参照）
+  title: { fontFamily: fonts.serifBold, fontSize: 17, lineHeight: 26, color: colors.accent },
 });

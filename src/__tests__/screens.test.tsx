@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, Linking } from 'react-native';
+import { Alert, Linking, StyleSheet } from 'react-native';
 
 import FavoritesScreen from '../app/(tabs)/favorites';
 import ListScreen from '../app/(tabs)/list';
@@ -14,6 +14,10 @@ import * as Notifications from 'expo-notifications';
 import { __resetNotificationStateForTest, syncDailyNotifications } from '../lib/notifications';
 import { __resetSettingsMemoryForTest, SETTINGS_STORAGE_KEY } from '../lib/settings';
 import { __resetDevOverridesForTest, toggleDevStartDate } from '../lib/devDate';
+import { allQuotes, findPerson } from '../lib/content';
+import { QuoteDetail } from '../components/quote/QuoteDetail';
+import { Section } from '../components/quote/Section';
+import { colors, fonts } from '../theme';
 import {
   __resetFavoritesMemoryForTest,
   FAVORITES_STORAGE_KEY,
@@ -280,6 +284,32 @@ describe('気分から探す', () => {
     expect(push).toHaveBeenCalledWith({ pathname: '/tag/[tag]', params: { tag: '人間関係に悩む時' } });
   });
 });
+describe('言葉の詳細の見た目', () => {
+  it('区画の見出しは明朝の太字・琥珀（fontWeight は指定しない）', async () => {
+    await render(<Section title="うんちく">{null}</Section>);
+    const style = StyleSheet.flatten(screen.getByText('うんちく').props.style);
+    expect(style).toMatchObject({ fontFamily: fonts.serifBold, color: colors.accent });
+    expect(style.fontWeight).toBeUndefined();
+  });
+
+  it('言葉の詳細の「こんな時に」のタグは文字が紺・枠が琥珀（背景と大きさは従来どおり）', async () => {
+    const quote = allQuotes[0]!;
+    const tag = quote.mood_tags[0]!;
+    await render(
+      <QuoteDetail quote={quote} person={findPerson(quote.person_id)} deliveredIds={new Set([quote.id])} />,
+    );
+    expect(StyleSheet.flatten(screen.getByText(tag).props.style)).toMatchObject({
+      color: colors.text,
+      fontSize: 13,
+    });
+    expect(StyleSheet.flatten(screen.getByRole('button', { name: tag }).props.style)).toMatchObject({
+      borderColor: colors.accent,
+      backgroundColor: colors.quoteCard,
+      minHeight: 40,
+    });
+  });
+});
+
 describe('設定画面', () => {
   it('本文に「設定」の見出しを出さない・3つの項目とバージョン', async () => {
     await render(<SettingsScreen />);

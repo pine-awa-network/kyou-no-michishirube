@@ -126,5 +126,6 @@ const styles = StyleSheet.create({
     borderColor: colors.accent,
     backgroundColor: colors.quoteCard,
   },
-  chipText: { fontSize: 13, color: colors.accent },
+  // 文字は紺、枠は琥珀
+  chipText: { fontSize: 13, color: colors.text },
 });
