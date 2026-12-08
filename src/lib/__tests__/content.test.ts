@@ -106,6 +106,30 @@ describe('同梱データ', () => {
     expect(over).toEqual([]);
   });
 
+  it('改行の入れ方の確認（第121〜150回）', () => {
+    const text = (id: number) => allQuotes.find((q) => q.id === id)?.text;
+    // 第122回は第110回と同じく、かっこの前で改行
+    expect(text(122)).toBe('THINK\n（考えよ）');
+    // 第125回は「以て」を行末に置き、前半と後半の形をそろえる
+    expect(text(125)).toBe('淡泊に非ざれば以て\n志を明らかにする無く、\n寧静に非ざれば以て\n遠きを致す無し');
+    expect(text(126)).toBe('土俵でわしが倒れるのを\n見たければ、\nわしが風邪を\nひいた時に来い');
+    // 第135回は5行
+    expect(text(135)?.split('\n')).toHaveLength(5);
+    // 第146回は短歌。元の全角スペース4か所はすべて「全角スペース＋改行」
+    expect(text(146)).toBe('この里に　\n手まりつきつつ　\n子供らと　\n遊ぶ春日は　\n暮れずともよし');
+    expect(text(146)?.match(/　\n/g)).toHaveLength(4);
+    expect(text(146)?.match(/[^　]\n/g)).toBeNull();
+    expect(
+      [128, 129, 130, 137, 142, 144, 147, 149].filter((id) => text(id)?.includes('\n')),
+    ).toEqual([]);
+    // 上の8回以外はすべて改行を入れた
+    expect(
+      allQuotes
+        .filter((q) => q.id >= 121 && !q.text.includes('\n'))
+        .map((q) => q.id),
+    ).toEqual([128, 129, 130, 137, 142, 144, 147, 149]);
+  });
+
   it('意味・たとえばはすべて入っている', () => {
     for (const q of allQuotes) {
       expect(q.meaning).not.toBe('');
