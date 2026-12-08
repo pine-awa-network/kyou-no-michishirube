@@ -106,10 +106,25 @@ describe('今日の画面', () => {
     expect(screen.getByText('第120回')).toBeTruthy();
   });
 
-  it('121日目（3/31）はストック（120本）を使い切ったので第1回に戻る', async () => {
+  it('121日目（3/31）は第121回', async () => {
     setJstNoon('2027-03-31');
     await render(<TodayScreen />);
     expect(screen.getByText('3月31日（水）')).toBeTruthy();
+    expect(screen.getByText('第121回')).toBeTruthy();
+    expect(screen.getByText('何事も、始めが最も肝心である')).toBeTruthy();
+  });
+
+  it('150日目（4/29）は第150回', async () => {
+    setJstNoon('2027-04-29');
+    await render(<TodayScreen />);
+    expect(screen.getByText('4月29日（木）')).toBeTruthy();
+    expect(screen.getByText('第150回')).toBeTruthy();
+  });
+
+  it('151日目（4/30）はストック（150本）を使い切ったので第1回に戻る', async () => {
+    setJstNoon('2027-04-30');
+    await render(<TodayScreen />);
+    expect(screen.getByText('4月30日（金）')).toBeTruthy();
     expect(screen.getByText('第1回')).toBeTruthy();
     expect(screen.getByText('過ちて改めざる、是を過ちと謂う')).toBeTruthy();
   });
