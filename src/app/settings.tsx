@@ -1,9 +1,20 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import * as Clipboard from 'expo-clipboard';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 
 import { LINKS } from '../constants/links';
 import { setNotificationsEnabled, setNotifyTime } from '../lib/notificationController';
@@ -132,7 +143,7 @@ export default function SettingsScreen() {
         <Row border onPress={() => void Linking.openURL(LINKS.privacyPolicy)} chevron external>
           <Text style={styles.rowLabel}>プライバシーポリシー</Text>
         </Row>
-        <Row border onPress={() => void Linking.openURL(LINKS.contact)} chevron external>
+        <Row border onPress={() => void openContact()} chevron external>
           <Text style={styles.rowLabel}>お問い合わせ</Text>
         </Row>
         <Row border>
@@ -142,6 +153,26 @@ export default function SettingsScreen() {
       </Group>
     </ScrollView>
   );
+}
+
+/**
+ * お問い合わせ（mailto）を開く。メールアプリがない端末では失敗するので、
+ * そのときはメールアドレスを表示してコピーできるようにする。
+ */
+async function openContact() {
+  try {
+    await Linking.openURL(LINKS.contact);
+  } catch {
+    const address = LINKS.contact.replace(/^mailto:/, '');
+    Alert.alert('お問い合わせ', `メールアプリを開けませんでした。\n次のアドレスまでご連絡ください。\n\n${address}`, [
+      { text: '閉じる', style: 'cancel' },
+      {
+        text: 'コピー',
+        onPress: () =>
+          void Clipboard.setStringAsync(address).then(() => showToast('メールアドレスをコピーしました')),
+      },
+    ]);
+  }
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {

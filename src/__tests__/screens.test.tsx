@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Alert, Linking } from 'react-native';
 
 import FavoritesScreen from '../app/(tabs)/favorites';
 import ListScreen from '../app/(tabs)/list';
@@ -312,5 +313,36 @@ describe('設定画面', () => {
     });
     expect(screen.getByText(/通知が許可されていないため/)).toBeTruthy();
     jest.mocked(Notifications.getPermissionsAsync).mockReset();
+  });
+
+  it('お問い合わせはメールアプリ（mailto）を開く', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByText('お問い合わせ'));
+    expect(openURL).toHaveBeenCalledWith('mailto:pa.net.moonshot@gmail.com');
+    expect(alert).not.toHaveBeenCalled();
+    openURL.mockRestore();
+    alert.mockRestore();
+  });
+
+  it('メールアプリを開けないときはメールアドレスを表示する', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no handler'));
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByText('お問い合わせ'));
+    await act(async () => {});
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(alert.mock.calls[0]?.[1]).toContain('pa.net.moonshot@gmail.com');
+    openURL.mockRestore();
+    alert.mockRestore();
+  });
+
+  it('プライバシーポリシーは公開ページを開く', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByText('プライバシーポリシー'));
+    expect(openURL).toHaveBeenCalledWith('https://pine-awa-network.github.io/kyou-no-michishirube/privacy/');
+    openURL.mockRestore();
   });
 });
