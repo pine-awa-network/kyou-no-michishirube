@@ -137,6 +137,34 @@ describe('同梱データ', () => {
     ).toEqual([128, 129, 130, 137, 142, 144, 147, 149]);
   });
 
+  it('改行の入れ方の確認（第151〜180回）', () => {
+    const text = (id: number) => allQuotes.find((q) => q.id === id)?.text;
+    // 第153回は「成果と」の後で改行（第64回と同じく助詞を前の行に残す）
+    expect(text(153)).toBe('天然痘の根絶こそ、\nこの方法の最後の成果と\nなるに違いない');
+    expect(text(156)).toBe('教育の事、\n天下にこれより\n偉なるは無し');
+    expect(text(179)).toBe('どこかへたどり着くための\n第一歩は、今いる場所に\nとどまらないと\n決めることだ');
+    // 全角スペースで区切られた回は、全角スペースを残してその後ろで改行（スペースのない改行はない）
+    expect(text(155)).toBe('僕の前に道はない　\n僕の後ろに道は出来る');
+    expect(text(167)).toBe('晴れてよし　\n曇りてもよし　\n富士の山　\nもとの姿は　\n変わらざりけり');
+    expect(text(174)).toBe('人は人　\n吾はわれ也　\nとにかくに　\n吾行く道を　\n吾は行くなり');
+    expect(text(175)).toBe('草を褥に木の根を枕　\n花を恋して五十年');
+    for (const [id, spaces] of [
+      [155, 1],
+      [167, 4],
+      [174, 4],
+      [175, 1],
+    ] as const) {
+      expect(text(id)?.match(/　\n/g)).toHaveLength(spaces);
+      expect(text(id)?.match(/[^　]\n/g)).toBeNull();
+    }
+    // 上の6回以外はすべて改行を入れた
+    expect(
+      allQuotes
+        .filter((q) => q.id >= 151 && q.id <= 180 && !q.text.includes('\n'))
+        .map((q) => q.id),
+    ).toEqual([152, 157, 164, 165, 166, 180]);
+  });
+
   it('意味・たとえばはすべて入っている', () => {
     for (const q of allQuotes) {
       expect(q.meaning).not.toBe('');

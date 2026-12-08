@@ -126,7 +126,7 @@ describe('今日の画面', () => {
     await render(<TodayScreen />);
     expect(screen.getByText('4月30日（金）')).toBeTruthy();
     expect(screen.getByText('第151回')).toBeTruthy();
-    expect(screen.getByText('青は藍より出でて、藍より青し')).toBeTruthy();
+    expect(screen.getByText('青は藍より出でて、\n藍より青し')).toBeTruthy();
   });
 
   it('180日目（5/29）は第180回', async () => {
