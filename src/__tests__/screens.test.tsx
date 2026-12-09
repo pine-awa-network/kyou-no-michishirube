@@ -156,15 +156,15 @@ describe('一覧画面', () => {
   });
 
   it('検索中は月別表示の代わりに検索結果（全期間・重複なし）', async () => {
-    // 9/1 開始・2027/3/6 は187日目 → 180本すべて配信済みで、第1〜7回は2回目
-    setJstNoon('2027-03-06');
+    // 9/1 開始・2027/4/5 は217日目 → 210本すべて配信済みで、第1〜7回は2回目
+    setJstNoon('2027-04-05');
     toggleDevStartDate();
     await render(<ListScreen />);
 
     // 「五輪書」は第3回（宮本武蔵）と第96回（柳生宗矩）。第3回は2回配信されているが1件だけ
     await fireEvent.changeText(screen.getByLabelText('人物名・キーワードで探す（全期間）'), '五輪書');
     expect(screen.getByText('検索結果　2件')).toBeTruthy();
-    expect(screen.queryByText('今月（2027年3月）')).toBeNull();
+    expect(screen.queryByText('今月（2027年4月）')).toBeNull();
     expect(screen.getAllByText('千日の稽古を鍛とし、万日の稽古を錬とす')).toHaveLength(1);
     expect(screen.getByText('平常心をもって一切の事をなす人、これを名人と言うなり')).toBeTruthy();
 
@@ -172,7 +172,7 @@ describe('一覧画面', () => {
     expect(screen.getByText('見つかりませんでした。')).toBeTruthy();
 
     await fireEvent.press(screen.getByLabelText('検索語を消す'));
-    expect(screen.getByText('今月（2027年3月）')).toBeTruthy();
+    expect(screen.getByText('今月（2027年4月）')).toBeTruthy();
   });
 
   it('カテゴリを選ぶと絞り込まれ、選択中のチップが切り替わる', async () => {
@@ -260,12 +260,12 @@ describe('気分から探す', () => {
   });
 
   it('タグ別一覧: 配信済みの言葉だけを1件ずつ', async () => {
-    setJstNoon('2027-03-06');
-    toggleDevStartDate(); // 9/1 開始・2027/3/6 は187日目 → 180本すべてが配信済み（第1〜7回は2回。武蔵の回も2回）
+    setJstNoon('2027-04-05');
+    toggleDevStartDate(); // 9/1 開始・2027/4/5 は217日目 → 210本すべてが配信済み（第1〜7回は2回。武蔵の回も2回）
     params.mockReturnValue({ tag: '疲れた時' });
     await render(<MoodTagScreen />);
-    // 「疲れた時」は 第3・22・29・37・44・49・52・55・56・68・70・75・80・83・86・98・117・125・136・140・142・146回
-    expect(screen.getByText('22件')).toBeTruthy();
+    // 「疲れた時」は 第3・22・29・37・44・49・52・55・56・68・70・75・80・83・86・98・117・125・136・140・142・146・186・204・208・210回
+    expect(screen.getByText('26件')).toBeTruthy();
     expect(screen.getAllByText('千日の稽古を鍛とし、万日の稽古を錬とす')).toHaveLength(1);
   });
 

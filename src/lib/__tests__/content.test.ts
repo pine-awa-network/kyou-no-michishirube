@@ -13,21 +13,21 @@ import {
 } from '../content';
 
 describe('同梱データ', () => {
-  it('quotes は id 順で180件、persons は171人（id 1〜171）', () => {
-    expect(allQuotes.map((q) => q.id)).toEqual(Array.from({ length: 180 }, (_, i) => i + 1));
-    expect(allPersons.map((p) => p.id)).toEqual(Array.from({ length: 171 }, (_, i) => i + 1));
+  it('quotes は id 順で210件、persons は201人（id 1〜201）', () => {
+    expect(allQuotes.map((q) => q.id)).toEqual(Array.from({ length: 210 }, (_, i) => i + 1));
+    expect(allPersons.map((p) => p.id)).toEqual(Array.from({ length: 201 }, (_, i) => i + 1));
   });
 
   it('quotes・persons とも id の重複がない', () => {
     // parseQuotes は id を並べ替えて連番を確かめるため、元の JSON の並びでも重複を直接確かめる
     const quoteIds = (quotesJson as { id: number }[]).map((q) => q.id);
     const personIds = (personsJson as { id: number }[]).map((p) => p.id);
-    expect(quoteIds).toHaveLength(180);
+    expect(quoteIds).toHaveLength(210);
     expect(new Set(quoteIds).size).toBe(quoteIds.length);
     expect(new Set(personIds).size).toBe(personIds.length);
   });
 
-  it('全180件の person_id がすべて persons に存在する', () => {
+  it('全210件の person_id がすべて persons に存在する', () => {
     const missing = allQuotes.filter((q) => !findPerson(q.person_id)).map((q) => q.id);
     expect(missing).toEqual([]);
   });
@@ -67,15 +67,20 @@ describe('同梱データ', () => {
     expect(personIds).toEqual(Array.from({ length: 29 }, (_, i) => i + 143));
   });
 
-  it('全180件の mood_tags が12個のマスターに含まれる（空でない）', () => {
+  it('第181〜210回はすべて新しい人物（id 172〜201 を順に参照）', () => {
+    const personIds = allQuotes.filter((q) => q.id >= 181 && q.id <= 210).map((q) => q.person_id);
+    expect(personIds).toEqual(Array.from({ length: 30 }, (_, i) => i + 172));
+  });
+
+  it('全210件の mood_tags が12個のマスターに含まれる（空でない）', () => {
     expect(findUnknownMoodTags(allQuotes)).toEqual([]);
     expect(allQuotes.filter((q) => q.mood_tags.length === 0).map((q) => q.id)).toEqual([]);
   });
 
-  it('全180件、改行（\\n）を取り除くと改行を入れる前の言葉と一字一句同じ（全角スペースも含めて比べる）', () => {
+  it('全210件、改行（\\n）を取り除くと改行を入れる前の言葉と一字一句同じ（全角スペースも含めて比べる）', () => {
     // fixtures/quoteOneLineTexts.json は改行を入れる前の言葉。言葉そのものを直す時はこちらも直す
     const expected = quoteOneLineTexts as Record<string, string>;
-    expect(Object.keys(expected)).toHaveLength(180);
+    expect(Object.keys(expected)).toHaveLength(210);
     const mismatched = allQuotes
       .filter((q) => quoteOneLine(q.text) !== expected[String(q.id)])
       .map((q) => ({ id: q.id, actual: quoteOneLine(q.text), expected: expected[String(q.id)] }));
@@ -202,9 +207,9 @@ describe('配信対象の status', () => {
     expect(deliverableStatuses(true)).toEqual(['下書き', '確認済み', '公開']);
   });
 
-  it('いまは180件すべて「下書き」なので、開発中は180件・本番は0件', () => {
+  it('いまは210件すべて「下書き」なので、開発中は210件・本番は0件', () => {
     expect(allQuotes.filter((q) => q.status !== '下書き').map((q) => q.id)).toEqual([]);
-    expect(getDeliverableQuotes(true)).toHaveLength(180);
+    expect(getDeliverableQuotes(true)).toHaveLength(210);
     expect(getDeliverableQuotes(false)).toHaveLength(0);
   });
 });
