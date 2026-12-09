@@ -170,6 +170,32 @@ describe('同梱データ', () => {
     ).toEqual([152, 157, 164, 165, 166, 180]);
   });
 
+  it('改行の入れ方の確認（第181〜210回）', () => {
+    const text = (id: number) => allQuotes.find((q) => q.id === id)?.text;
+    expect(text(188)).toBe('感謝の心は、\n最大の美徳である\nだけでなく、\nすべての美徳の親である');
+    expect(text(199)).toBe('悲観主義は\n気分によるものであり、\n楽観主義は\n意志によるものである');
+    expect(text(200)).toBe('人は時に、\n探していないものを\n見つける');
+    // 第201回は前後半の形をそろえて4行（「何を」「何が」の後で改行）
+    expect(text(201)).toBe(
+      '国があなたのために何を\nしてくれるかではなく、\nあなたが国のために何が\nできるかを問うてほしい',
+    );
+    expect(text(204)).toBe('大丈夫、\n心配するな、\nなんとかなる');
+    // 第209回は「作業着を着た」の後で改行（「チャンスにすぎない」をひとまとまりに）
+    expect(text(209)).toBe('問題とは、\n作業着を着た\nチャンスにすぎない');
+    // 第181〜210回はどの行も12文字まで
+    const tooLong = allQuotes
+      .filter((q) => q.id >= 181 && q.id <= 210)
+      .filter((q) => q.text.split('\n').some((line) => [...line].length > 12))
+      .map((q) => q.id);
+    expect(tooLong).toEqual([]);
+    // 12文字以内の9回（第195回は11文字の対句だが改行しない）以外はすべて改行を入れた
+    expect(
+      allQuotes
+        .filter((q) => q.id >= 181 && q.id <= 210 && !q.text.includes('\n'))
+        .map((q) => q.id),
+    ).toEqual([182, 183, 186, 192, 195, 196, 202, 203, 205]);
+  });
+
   it('関連することわざは全件で重なっていない（空白・句読点の違いは同じとみなす）', () => {
     const norm = (s: string) => s.replace(/[\s　、。・「」]/g, '');
     const firstId = new Map<string, number>();
