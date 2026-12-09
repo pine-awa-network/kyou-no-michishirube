@@ -12,22 +12,29 @@ import {
   parseQuotes,
 } from '../content';
 
+// 指定した回のうち、12文字を超える行がある回の id（詩の行末に残した全角スペースは数えない）
+const tooLongLineIds = (from: number, to: number) =>
+  allQuotes
+    .filter((q) => q.id >= from && q.id <= to)
+    .filter((q) => q.text.split('\n').some((line) => [...line.replace(/　+$/, '')].length > 12))
+    .map((q) => q.id);
+
 describe('同梱データ', () => {
-  it('quotes は id 順で210件、persons は201人（id 1〜201）', () => {
-    expect(allQuotes.map((q) => q.id)).toEqual(Array.from({ length: 210 }, (_, i) => i + 1));
-    expect(allPersons.map((p) => p.id)).toEqual(Array.from({ length: 201 }, (_, i) => i + 1));
+  it('quotes は id 順で240件、persons は230人（id 1〜230）', () => {
+    expect(allQuotes.map((q) => q.id)).toEqual(Array.from({ length: 240 }, (_, i) => i + 1));
+    expect(allPersons.map((p) => p.id)).toEqual(Array.from({ length: 230 }, (_, i) => i + 1));
   });
 
   it('quotes・persons とも id の重複がない', () => {
     // parseQuotes は id を並べ替えて連番を確かめるため、元の JSON の並びでも重複を直接確かめる
     const quoteIds = (quotesJson as { id: number }[]).map((q) => q.id);
     const personIds = (personsJson as { id: number }[]).map((p) => p.id);
-    expect(quoteIds).toHaveLength(210);
+    expect(quoteIds).toHaveLength(240);
     expect(new Set(quoteIds).size).toBe(quoteIds.length);
     expect(new Set(personIds).size).toBe(personIds.length);
   });
 
-  it('全210件の person_id がすべて persons に存在する', () => {
+  it('全240件の person_id がすべて persons に存在する', () => {
     const missing = allQuotes.filter((q) => !findPerson(q.person_id)).map((q) => q.id);
     expect(missing).toEqual([]);
   });
@@ -72,15 +79,23 @@ describe('同梱データ', () => {
     expect(personIds).toEqual(Array.from({ length: 30 }, (_, i) => i + 172));
   });
 
-  it('全210件の mood_tags が12個のマスターに含まれる（空でない）', () => {
+  it('第211〜240回は第216回（金栗四三）を除いてすべて新しい人物（id 202〜230 を順に参照）', () => {
+    expect(allQuotes.find((q) => q.id === 216)?.person_id).toBe(52);
+    const personIds = allQuotes
+      .filter((q) => q.id >= 211 && q.id <= 240 && q.id !== 216)
+      .map((q) => q.person_id);
+    expect(personIds).toEqual(Array.from({ length: 29 }, (_, i) => i + 202));
+  });
+
+  it('全240件の mood_tags が12個のマスターに含まれる（空でない）', () => {
     expect(findUnknownMoodTags(allQuotes)).toEqual([]);
     expect(allQuotes.filter((q) => q.mood_tags.length === 0).map((q) => q.id)).toEqual([]);
   });
 
-  it('全210件、改行（\\n）を取り除くと改行を入れる前の言葉と一字一句同じ（全角スペースも含めて比べる）', () => {
+  it('全240件、改行（\\n）を取り除くと改行を入れる前の言葉と一字一句同じ（全角スペースも含めて比べる）', () => {
     // fixtures/quoteOneLineTexts.json は改行を入れる前の言葉。言葉そのものを直す時はこちらも直す
     const expected = quoteOneLineTexts as Record<string, string>;
-    expect(Object.keys(expected)).toHaveLength(210);
+    expect(Object.keys(expected)).toHaveLength(240);
     const mismatched = allQuotes
       .filter((q) => quoteOneLine(q.text) !== expected[String(q.id)])
       .map((q) => ({ id: q.id, actual: quoteOneLine(q.text), expected: expected[String(q.id)] }));
@@ -183,17 +198,40 @@ describe('同梱データ', () => {
     // 第209回は「作業着を着た」の後で改行（「チャンスにすぎない」をひとまとまりに）
     expect(text(209)).toBe('問題とは、\n作業着を着た\nチャンスにすぎない');
     // 第181〜210回はどの行も12文字まで
-    const tooLong = allQuotes
-      .filter((q) => q.id >= 181 && q.id <= 210)
-      .filter((q) => q.text.split('\n').some((line) => [...line].length > 12))
-      .map((q) => q.id);
-    expect(tooLong).toEqual([]);
+    expect(tooLongLineIds(181, 210)).toEqual([]);
     // 12文字以内の9回（第195回は11文字の対句だが改行しない）以外はすべて改行を入れた
     expect(
       allQuotes
         .filter((q) => q.id >= 181 && q.id <= 210 && !q.text.includes('\n'))
         .map((q) => q.id),
     ).toEqual([182, 183, 186, 192, 195, 196, 202, 203, 205]);
+  });
+
+  it('改行の入れ方の確認（第211〜240回）', () => {
+    const text = (id: number) => allQuotes.find((q) => q.id === id)?.text;
+    expect(text(216)).toBe('長い道のりでした。\nこの間に\n孫が5人できました');
+    // 第218回は「人生を」の後で改行（「最もよく味わった」をひとまとまりに）
+    expect(text(218)).toBe(
+      '最もよく生きた人とは、\n最も長く生きた人\nではなく、\n人生を\n最もよく味わった人だ',
+    );
+    expect(text(221)).toBe('暮しが仕事　\n仕事が暮し');
+    // 第233回は「〜があり、」ごとに1行
+    expect(text(233)).toBe(
+      '事を成就するには、\n志があり、\n忍耐があり、\n勇気があり、\n失敗があり、\nその後に成就がある',
+    );
+    // 第238回は全角スペースごとに改行し、14文字の最後の句だけさらに分けた
+    expect(text(238)).toBe(
+      'この明るさのなかへ　\nひとつの素朴な琴をおけば　\n秋の美しさに耐えかねて　\n琴はしずかに\n鳴りいだすだろう',
+    );
+    expect(text(240)).toBe('憂きことの　\nなおこの上に　\n積もれかし　\n限りある身の　\n力ためさん');
+    // 第211〜240回はどの行も12文字まで（行末の全角スペースは数えない）
+    expect(tooLongLineIds(211, 240)).toEqual([]);
+    // 12文字以内の5回（第234回は12文字の対句だが改行しない）以外はすべて改行を入れた
+    expect(
+      allQuotes
+        .filter((q) => q.id >= 211 && q.id <= 240 && !q.text.includes('\n'))
+        .map((q) => q.id),
+    ).toEqual([222, 224, 226, 229, 234]);
   });
 
   it('関連することわざは全件で重なっていない（空白・句読点の違いは同じとみなす）', () => {
@@ -233,9 +271,9 @@ describe('配信対象の status', () => {
     expect(deliverableStatuses(true)).toEqual(['下書き', '確認済み', '公開']);
   });
 
-  it('いまは210件すべて「下書き」なので、開発中は210件・本番は0件', () => {
+  it('いまは240件すべて「下書き」なので、開発中は240件・本番は0件', () => {
     expect(allQuotes.filter((q) => q.status !== '下書き').map((q) => q.id)).toEqual([]);
-    expect(getDeliverableQuotes(true)).toHaveLength(210);
+    expect(getDeliverableQuotes(true)).toHaveLength(240);
     expect(getDeliverableQuotes(false)).toHaveLength(0);
   });
 });
