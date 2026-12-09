@@ -20,21 +20,21 @@ const tooLongLineIds = (from: number, to: number) =>
     .map((q) => q.id);
 
 describe('同梱データ', () => {
-  it('quotes は id 順で270件、persons は260人（id 1〜260）', () => {
-    expect(allQuotes.map((q) => q.id)).toEqual(Array.from({ length: 270 }, (_, i) => i + 1));
-    expect(allPersons.map((p) => p.id)).toEqual(Array.from({ length: 260 }, (_, i) => i + 1));
+  it('quotes は id 順で300件、persons は290人（id 1〜290）', () => {
+    expect(allQuotes.map((q) => q.id)).toEqual(Array.from({ length: 300 }, (_, i) => i + 1));
+    expect(allPersons.map((p) => p.id)).toEqual(Array.from({ length: 290 }, (_, i) => i + 1));
   });
 
   it('quotes・persons とも id の重複がない', () => {
     // parseQuotes は id を並べ替えて連番を確かめるため、元の JSON の並びでも重複を直接確かめる
     const quoteIds = (quotesJson as { id: number }[]).map((q) => q.id);
     const personIds = (personsJson as { id: number }[]).map((p) => p.id);
-    expect(quoteIds).toHaveLength(270);
+    expect(quoteIds).toHaveLength(300);
     expect(new Set(quoteIds).size).toBe(quoteIds.length);
     expect(new Set(personIds).size).toBe(personIds.length);
   });
 
-  it('全270件の person_id がすべて persons に存在する', () => {
+  it('全300件の person_id がすべて persons に存在する', () => {
     const missing = allQuotes.filter((q) => !findPerson(q.person_id)).map((q) => q.id);
     expect(missing).toEqual([]);
   });
@@ -92,15 +92,20 @@ describe('同梱データ', () => {
     expect(personIds).toEqual(Array.from({ length: 30 }, (_, i) => i + 231));
   });
 
-  it('全270件の mood_tags が12個のマスターに含まれる（空でない）', () => {
+  it('第271〜300回はすべて新しい人物（id 261〜290 を順に参照）', () => {
+    const personIds = allQuotes.filter((q) => q.id >= 271 && q.id <= 300).map((q) => q.person_id);
+    expect(personIds).toEqual(Array.from({ length: 30 }, (_, i) => i + 261));
+  });
+
+  it('全300件の mood_tags が12個のマスターに含まれる（空でない）', () => {
     expect(findUnknownMoodTags(allQuotes)).toEqual([]);
     expect(allQuotes.filter((q) => q.mood_tags.length === 0).map((q) => q.id)).toEqual([]);
   });
 
-  it('全270件、改行（\\n）を取り除くと改行を入れる前の言葉と一字一句同じ（全角スペースも含めて比べる）', () => {
+  it('全300件、改行（\\n）を取り除くと改行を入れる前の言葉と一字一句同じ（全角スペースも含めて比べる）', () => {
     // fixtures/quoteOneLineTexts.json は改行を入れる前の言葉。言葉そのものを直す時はこちらも直す
     const expected = quoteOneLineTexts as Record<string, string>;
-    expect(Object.keys(expected)).toHaveLength(270);
+    expect(Object.keys(expected)).toHaveLength(300);
     const mismatched = allQuotes
       .filter((q) => quoteOneLine(q.text) !== expected[String(q.id)])
       .map((q) => ({ id: q.id, actual: quoteOneLine(q.text), expected: expected[String(q.id)] }));
@@ -258,6 +263,31 @@ describe('同梱データ', () => {
     ).toEqual([245, 247, 253, 259, 261, 265, 266]);
   });
 
+  it('改行の入れ方の確認（第271〜300回）', () => {
+    const text = (id: number) => allQuotes.find((q) => q.id === id)?.text;
+    // 第278回は前後半の形をそろえて4行（「驚け」を1行に）
+    expect(text(278)).toBe('枯れ木に花咲くを\n驚くより、\n生木に花咲くを\n驚け');
+    // 第282回は「まれであると同時に難しい」がちょうど12文字なので2行
+    expect(text(282)).toBe('すぐれたものはすべて、\nまれであると同時に難しい');
+    // 第287回はどこで切っても12文字を超えるため6行
+    expect(text(287)).toBe(
+      '何かを始めることは\n易しいが、\nそれを継続することは\n難しい。\n成功させることは\nなお難しい',
+    );
+    expect(text(288)).toBe(
+      '人生は\nトランプのようなものだ。\n配られた手札は\n決まっているが、\nどう使うかは自由だ',
+    );
+    // 第292回は3行（「働くこと、懸命に、」「そして、さらに働くこと」をひとまとまりに）
+    expect(text(292)).toBe('働くこと、懸命に、\n頭を使って働くこと。\nそして、さらに働くこと');
+    // 第271〜300回はどの行も12文字まで
+    expect(tooLongLineIds(271, 300)).toEqual([]);
+    // 12文字以内の3回（第280回は11文字だが改行しない）以外はすべて改行を入れた
+    expect(
+      allQuotes
+        .filter((q) => q.id >= 271 && q.id <= 300 && !q.text.includes('\n'))
+        .map((q) => q.id),
+    ).toEqual([275, 280, 299]);
+  });
+
   it('関連することわざは全件で重なっていない（空白・句読点の違いは同じとみなす）', () => {
     const norm = (s: string) => s.replace(/[\s　、。・「」]/g, '');
     const firstId = new Map<string, number>();
@@ -295,9 +325,9 @@ describe('配信対象の status', () => {
     expect(deliverableStatuses(true)).toEqual(['下書き', '確認済み', '公開']);
   });
 
-  it('いまは270件すべて「下書き」なので、開発中は270件・本番は0件', () => {
+  it('いまは300件すべて「下書き」なので、開発中は300件・本番は0件', () => {
     expect(allQuotes.filter((q) => q.status !== '下書き').map((q) => q.id)).toEqual([]);
-    expect(getDeliverableQuotes(true)).toHaveLength(270);
+    expect(getDeliverableQuotes(true)).toHaveLength(300);
     expect(getDeliverableQuotes(false)).toHaveLength(0);
   });
 });
