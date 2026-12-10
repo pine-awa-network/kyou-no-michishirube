@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View } from 'react-native';
 
 import { ScaledText } from '../ScaledText';
-import { quoteDisplayText } from '../../lib/quoteText';
+import { LEGEND_NOTE, legendNoteSeparator, quoteDisplayText } from '../../lib/quoteText';
 import { colors, fonts, radius, spacing } from '../../theme';
 import type { Person, Quote } from '../../types';
 
@@ -17,7 +17,12 @@ export function QuoteCard({ quote, person }: { quote: Quote; person: Person | un
 
       <ScaledText style={styles.text} accessibilityRole="header">
         {quoteDisplayText(quote.text)}
-        {isLegend && <ScaledText style={styles.legendNote}>　と言われる</ScaledText>}
+        {isLegend && (
+          <ScaledText style={styles.legendNote}>
+            {legendNoteSeparator(quote.text)}
+            {LEGEND_NOTE}
+          </ScaledText>
+        )}
       </ScaledText>
 
       <View style={styles.meaningBlock}>

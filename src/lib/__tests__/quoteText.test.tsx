@@ -9,7 +9,13 @@ import { searchDeliveredQuotes } from '../archive';
 import { allQuotes, findPerson, parseQuotes } from '../content';
 import { getDeliveryHistory } from '../delivery';
 import { notificationBody } from '../notifications';
-import { quoteDisplayText, quoteLines, quoteOneLine } from '../quoteText';
+import {
+  legendNoteSeparator,
+  quoteDisplayText,
+  quoteDisplayTextWithNote,
+  quoteLines,
+  quoteOneLine,
+} from '../quoteText';
 import {
   fitShareFontSize,
   SHARE_CARD_PADDING,
@@ -130,7 +136,54 @@ describe('1行にまとめる所（コピー・文字での共有・通知・検
 
   it('画像に載せる本文は表示用の文（伝承は「と言われる」を添える）', () => {
     expect(shareQuoteText(q24)).toBe(Q24_DISPLAY);
-    expect(shareQuoteText({ ...q24, verification: '伝承' })).toBe(`${Q24_DISPLAY}　と言われる`);
+    // 最後の行「成らぬは人の為さぬなりけり」は13文字 → 「と言われる」は次の行
+    expect(shareQuoteText({ ...q24, verification: '伝承' })).toBe(`${Q24_DISPLAY}\nと言われる`);
+  });
+});
+
+describe('伝承の「と言われる」の置き方', () => {
+  const q266 = allQuotes.find((q) => q.id === 266)!;
+  const Q266_WITH_NOTE = '本ではなく、自然を学べ\nと言われる';
+
+  it('第266回は「と言われる」を改行して次の行に置く（先頭の全角スペースなし）', () => {
+    expect(q266.verification).toBe('伝承');
+    expect(legendNoteSeparator(q266.text)).toBe('\n');
+    expect(shareQuoteText(q266)).toBe(Q266_WITH_NOTE);
+    expect(quoteDisplayTextWithNote(q266.text, q266.verification)).toBe(Q266_WITH_NOTE);
+  });
+
+  it('最後の行＋「　と言われる」が12文字以内なら同じ行に続ける', () => {
+    // 6文字＋6文字＝12文字ちょうど
+    expect(shareQuoteText({ ...q266, text: 'あいうえおか' })).toBe('あいうえおか　と言われる');
+    // 7文字＋6文字＝13文字 → 改行
+    expect(shareQuoteText({ ...q266, text: 'あいうえおかき' })).toBe('あいうえおかき\nと言われる');
+    // 数えるのは最後の行だけ。行末の全角スペースは数えない
+    expect(shareQuoteText({ ...q266, text: 'とても長い一行目の言葉です　\n短い行　' })).toBe(
+      'とても長い一行目の言葉です\n短い行　と言われる',
+    );
+    expect(legendNoteSeparator('あいうえおか　　')).toBe('　');
+  });
+
+  it('伝承以外の言葉には何も付けない', () => {
+    for (const verification of ['確認済み', '諸説あり'] as const) {
+      expect(shareQuoteText({ ...q266, verification })).toBe('本ではなく、自然を学べ');
+      expect(quoteDisplayTextWithNote(q266.text, verification)).toBe('本ではなく、自然を学べ');
+    }
+  });
+
+  it('言葉カードでも同じ置き方で表示する', async () => {
+    const person = findPerson(q266.person_id);
+    await render(
+      <>
+        <QuoteCard quote={q266} person={person} />
+        <QuoteCard quote={{ ...q266, id: 9999, text: '一日一歩' }} person={person} />
+        <QuoteCard quote={{ ...q266, id: 9998, text: '一期一会', verification: '確認済み' }} person={person} />
+      </>,
+    );
+    expect(screen.getByText(Q266_WITH_NOTE, exact)).toBeTruthy();
+    expect(screen.getByText('一日一歩　と言われる', exact)).toBeTruthy();
+    expect(screen.getByText('一期一会', exact)).toBeTruthy();
+    expect(screen.queryByText(/一期一会.*と言われる/)).toBeNull();
   });
 });
 

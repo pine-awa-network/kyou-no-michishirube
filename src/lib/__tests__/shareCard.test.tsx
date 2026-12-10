@@ -40,8 +40,9 @@ const person: Person = {
 };
 
 describe('画像カードの文字', () => {
-  it('伝承は「と言われる」を添える', () => {
+  it('伝承は「と言われる」を添える（最後の行が長い時は改行して次の行に）', () => {
     expect(shareQuoteText(quote('言葉', '伝承'))).toBe('言葉　と言われる');
+    expect(shareQuoteText(quote('本ではなく、自然を学べ', '伝承'))).toBe('本ではなく、自然を学べ\nと言われる');
     expect(shareQuoteText(quote('言葉'))).toBe('言葉');
   });
 
@@ -49,6 +50,10 @@ describe('画像カードの文字', () => {
     expect(shareFallbackText(quote('言葉'), person)).toBe('言葉 ── 宮本武蔵 #今日の道しるべ');
     expect(shareFallbackText(quote('言葉', '伝承'), person)).toBe(
       '言葉　と言われる ── 宮本武蔵 #今日の道しるべ',
+    );
+    // 文字での共有は1行なので、長くても改行しない
+    expect(shareFallbackText(quote('本ではなく、自然を学べ', '伝承'), person)).toBe(
+      '本ではなく、自然を学べ　と言われる ── 宮本武蔵 #今日の道しるべ',
     );
   });
 

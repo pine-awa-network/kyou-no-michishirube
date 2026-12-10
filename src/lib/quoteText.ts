@@ -21,3 +21,25 @@ export function quoteLines(text: string): string[] {
 export function quoteDisplayText(text: string): string {
   return quoteLines(text).join('\n');
 }
+
+/** 伝承の言葉に添える文 */
+export const LEGEND_NOTE = 'と言われる';
+/** 「　と言われる」を最後の行に続けてよい文字数の上限 */
+export const LEGEND_NOTE_LINE_MAX = 12;
+
+/**
+ * 「と言われる」の前に置く区切り。
+ * 最後の行（行末の全角スペースは数えない）＋「　と言われる」が LEGEND_NOTE_LINE_MAX 文字を超えるなら改行、
+ * 収まるなら全角スペース（「と言われ／る」のように途中で折り返されるのを防ぐ）。
+ */
+export function legendNoteSeparator(text: string): '　' | '\n' {
+  const lines = quoteLines(text);
+  const lastLength = Array.from(lines[lines.length - 1] ?? '').length;
+  return lastLength + 1 + LEGEND_NOTE.length > LEGEND_NOTE_LINE_MAX ? '\n' : '　';
+}
+
+/** 表示用の文に、伝承なら「と言われる」を添える（区切りは legendNoteSeparator） */
+export function quoteDisplayTextWithNote(text: string, verification: string): string {
+  const display = quoteDisplayText(text);
+  return verification === '伝承' ? `${display}${legendNoteSeparator(text)}${LEGEND_NOTE}` : display;
+}
