@@ -140,6 +140,9 @@ export default function SettingsScreen() {
         <Row onPress={() => router.push('/about/sources')} chevron>
           <Text style={styles.rowLabel}>言葉の出典について</Text>
         </Row>
+        <Row border onPress={() => void Linking.openURL(LINKS.terms)} chevron external>
+          <Text style={styles.rowLabel}>利用規約</Text>
+        </Row>
         <Row border onPress={() => void Linking.openURL(LINKS.privacyPolicy)} chevron external>
           <Text style={styles.rowLabel}>プライバシーポリシー</Text>
         </Row>

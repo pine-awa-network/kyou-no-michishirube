@@ -317,7 +317,7 @@ describe('設定画面', () => {
     expect(screen.queryByText('設定')).toBeNull(); // 見出しはヘッダーだけ
     expect(screen.getAllByText('毎朝のお知らせ').length).toBeGreaterThan(0);
     expect(screen.getByText('7:00')).toBeTruthy();
-    for (const label of ['言葉の出典について', 'プライバシーポリシー', 'お問い合わせ', 'バージョン']) {
+    for (const label of ['言葉の出典について', '利用規約', 'プライバシーポリシー', 'お問い合わせ', 'バージョン']) {
       expect(screen.getByText(label)).toBeTruthy();
     }
     expect(screen.getByText('1.0.0')).toBeTruthy();
@@ -366,6 +366,14 @@ describe('設定画面', () => {
     expect(alert.mock.calls[0]?.[1]).toContain('pa.net.moonshot@gmail.com');
     openURL.mockRestore();
     alert.mockRestore();
+  });
+
+  it('利用規約は公開ページを開く', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByText('利用規約'));
+    expect(openURL).toHaveBeenCalledWith('https://pine-awa-network.github.io/kyou-no-michishirube/terms/');
+    openURL.mockRestore();
   });
 
   it('プライバシーポリシーは公開ページを開く', async () => {
