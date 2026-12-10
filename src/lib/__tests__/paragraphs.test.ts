@@ -1,5 +1,5 @@
 import { allQuotes } from '../content';
-import { splitParagraphs } from '../paragraphs';
+import { breakAfterPeriods, splitParagraphs } from '../paragraphs';
 
 describe('句点ごとの段落分け（splitParagraphs）', () => {
   it('普通の文が2文 → 2段落', () => {
@@ -56,6 +56,40 @@ describe('全365件の background と example', () => {
         for (const p of ps) {
           expect(p).toMatch(/。[」』）]*$/);
         }
+      }
+    }
+  });
+});
+
+describe('うんちくの句点での改行（breakAfterPeriods）', () => {
+  it('普通の文は「。」ごとに改行する（空行は入れない）', () => {
+    expect(breakAfterPeriods('一文目。二文目、続き。三文目。')).toBe('一文目。\n二文目、続き。\n三文目。');
+  });
+
+  it('かっこの中の「。」では改行しない', () => {
+    expect(breakAfterPeriods('「〜です。」と言いました。次の文。')).toBe('「〜です。」と言いました。\n次の文。');
+    expect(breakAfterPeriods('「上。下」の話。次。')).toBe('「上。下」の話。\n次。');
+    expect(breakAfterPeriods('『外「内。」続き。』の話（注。補足。）です。次。')).toBe(
+      '『外「内。」続き。』の話（注。補足。）です。\n次。',
+    );
+  });
+
+  it('文末に余分な改行を付けない', () => {
+    expect(breakAfterPeriods('一文だけ。')).toBe('一文だけ。');
+    expect(breakAfterPeriods('一文目。「二文目。」')).toBe('一文目。\n「二文目。」');
+    expect(breakAfterPeriods('一文目。二文目。\n')).toBe('一文目。\n二文目。');
+    expect(breakAfterPeriods('句点なし')).toBe('句点なし');
+    expect(breakAfterPeriods('')).toBe('');
+  });
+
+  it('365本すべての trivia で、空の行や閉じかっこで始まる行ができず、文は変わらない', () => {
+    expect(allQuotes).toHaveLength(365);
+    for (const q of allQuotes) {
+      const result = breakAfterPeriods(q.trivia);
+      expect(result.replace(/\n/g, '')).toBe(q.trivia);
+      for (const line of result.split('\n')) {
+        expect(line.trim()).not.toBe('');
+        expect(line).not.toMatch(/^[」』）〉》】〕］｝”’)\]}]/);
       }
     }
   });

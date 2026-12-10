@@ -13,8 +13,6 @@ export function QuoteCard({ quote, person }: { quote: Quote; person: Person | un
 
   return (
     <View style={styles.card}>
-      <Ionicons name="compass-outline" size={30} color={colors.accent} accessibilityElementsHidden />
-
       <ScaledText style={styles.text} accessibilityRole="header">
         {quoteDisplayText(quote.text)}
         {isLegend && (
@@ -67,7 +65,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.quoteCard,
     borderRadius: radius.card + 2,
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
+    /** 以前あった冒頭のマーク（高さ 30）と、その下の間の分も空けて、本文を同じ位置に置く */
+    paddingTop: spacing.xl + 30 + spacing.lg,
     paddingBottom: spacing.xl,
     gap: spacing.lg,
   },
@@ -83,7 +82,8 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth * 2,
     borderTopColor: colors.quoteDivider,
     paddingTop: spacing.md,
-    marginTop: -spacing.xs,
+    /** card の gap に足して、本文の下にもゆとりを持たせる */
+    marginTop: spacing.xl,
   },
   meaning: { fontSize: 14, lineHeight: 24, color: colors.text },
   footer: { gap: spacing.xs, alignItems: 'flex-start' },

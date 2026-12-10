@@ -44,3 +44,30 @@ export function splitParagraphs(text: string): string[] {
   }
   return paragraphs;
 }
+
+/**
+ * 「うんちく」の説明文を、句点（。）の直後で改行する（表示用。段落の間は空けない）。
+ * - 「」『』（）の中の句点では改行しない。「「〜です。」と言いました。」は全体で1文として扱う
+ *   （splitParagraphs は閉じかっこの後で分けるので、扱いが違う）
+ * - 文末の句点の後には改行を入れない
+ */
+export function breakAfterPeriods(text: string): string {
+  const source = text.trim();
+  let result = '';
+  let depth = 0;
+  for (let i = 0; i < source.length; i += 1) {
+    const ch = source[i]!;
+    result += ch;
+    if (OPENERS.has(ch)) {
+      depth += 1;
+    } else if (CLOSERS.has(ch)) {
+      depth = Math.max(0, depth - 1);
+    } else if (ch === '。' && depth === 0) {
+      const next = source[i + 1];
+      if (next !== undefined && next !== '。' && !/\s/.test(next) && !CLOSERS.has(next)) {
+        result += '\n';
+      }
+    }
+  }
+  return result;
+}

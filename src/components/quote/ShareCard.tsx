@@ -1,6 +1,5 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { forwardRef, type ComponentRef } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import {
   fitShareFontSize,
@@ -12,6 +11,9 @@ import {
 } from '../../lib/shareCard';
 import { colors, fonts, spacing } from '../../theme';
 import type { Person, Quote } from '../../types';
+
+/** 冒頭の「道」のマーク（塗りつぶしの円に字を白抜き。黒一色の透過PNGに tintColor で色を付ける） */
+const michiMark = require('../../../assets/images/michi-mark-circle-B.png');
 
 export type ShareCardRef = ComponentRef<typeof View>;
 
@@ -25,7 +27,12 @@ export const ShareCard = forwardRef<ShareCardRef, { quote: Quote; person: Person
     const size = fitShareFontSize(text);
     return (
       <View ref={ref} collapsable={false} style={styles.card}>
-        <Ionicons name="compass-outline" size={34} color={colors.accent} />
+        <Image
+          source={michiMark}
+          style={styles.mark}
+          tintColor={colors.accent}
+          testID="michi-mark"
+        />
         <View style={styles.body}>
           <Text
             style={[
@@ -53,6 +60,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.quoteCard,
     alignItems: 'center',
   },
+  /** 「道」のマーク（元画像は正方形。円で囲むと字が小さく見えるので 44） */
+  mark: { width: 44, height: 44 },
   body: {
     flex: 1,
     maxHeight: SHARE_TEXT_MAX_HEIGHT + spacing.xl,

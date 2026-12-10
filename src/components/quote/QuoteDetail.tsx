@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ScaledText } from '../ScaledText';
 import { openMoodTag } from '../../lib/navigation';
-import { splitParagraphs } from '../../lib/paragraphs';
+import { breakAfterPeriods, splitParagraphs } from '../../lib/paragraphs';
 import { colors, fonts, radius, spacing } from '../../theme';
 import type { Person, Quote } from '../../types';
 import { ActionButtons } from './ActionButtons';
@@ -70,13 +70,16 @@ export function QuoteDetail({
       </Section>
       {/* うんちく */}
       <Section title="うんちく">
-        <ScaledText style={sectionText.body}>{quote.trivia}</ScaledText>
+        <ScaledText style={sectionText.body}>{breakAfterPeriods(quote.trivia)}</ScaledText>
       </Section>
       {/* 関連動画 */}
       <VideoSection quote={quote} />
       {/* 関連することわざ */}
       <Section title="関連することわざ">
-        <ScaledText style={styles.proverb}>{quote.proverb}</ScaledText>
+        <View>
+          <ScaledText style={styles.proverb}>{quote.proverb}</ScaledText>
+          <ScaledText style={styles.proverbReading}>{quote.proverb_reading}</ScaledText>
+        </View>
         <ScaledText style={sectionText.sub}>{quote.proverb_meaning}</ScaledText>
       </Section>
       {/* 人物紹介 */}
@@ -115,6 +118,8 @@ const styles = StyleSheet.create({
   episodeText: { fontWeight: '700', fontSize: 12, color: colors.onAccent },
   paragraphs: { gap: 7 },
   proverb: { fontFamily: fonts.serif, fontSize: 19, lineHeight: 30, color: colors.text },
+  /** ことわざのすぐ下の読み（小さく控えめに。ことわざとは間を空けない） */
+  proverbReading: { fontSize: 12, lineHeight: 18, color: colors.subText },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chipPressed: { opacity: 0.7 },
   chip: {

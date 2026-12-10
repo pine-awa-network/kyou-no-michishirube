@@ -24,6 +24,7 @@ const quote = (id: number, text: string): Quote => ({
   example: '',
   trivia: '',
   proverb: '',
+  proverb_reading: '',
   proverb_meaning: '',
   mood_tags: [],
   source: '',

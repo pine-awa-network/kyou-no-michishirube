@@ -19,6 +19,7 @@ const quote = (id: number, person_id: number, text: string, extra: Partial<Quote
   example: '',
   trivia: '',
   proverb: '',
+  proverb_reading: '',
   proverb_meaning: '',
   mood_tags: [],
   source: '',

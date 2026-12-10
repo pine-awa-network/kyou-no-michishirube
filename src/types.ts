@@ -28,6 +28,8 @@ export type Quote = {
   example: string;
   trivia: string;
   proverb: string;
+  /** ことわざの読み（平仮名。ことわざにカタカナがあればそのまま） */
+  proverb_reading: string;
   proverb_meaning: string;
   mood_tags: string[];
   source: string;

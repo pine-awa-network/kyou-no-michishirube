@@ -23,6 +23,7 @@ const quote = (text: string, verification: Quote['verification'] = '確認済み
   example: '',
   trivia: '',
   proverb: '',
+  proverb_reading: '',
   proverb_meaning: '',
   mood_tags: [],
   source: '',

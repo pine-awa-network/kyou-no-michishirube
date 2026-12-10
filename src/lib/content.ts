@@ -34,6 +34,7 @@ export function parseQuotes(raw: unknown): Quote[] {
       'example',
       'trivia',
       'proverb',
+      'proverb_reading',
       'proverb_meaning',
       'source',
       'video_query',

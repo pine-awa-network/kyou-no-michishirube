@@ -38,6 +38,7 @@ describe('quotesForMoodTag（タグ別一覧）', () => {
     example: '',
     trivia: '',
     proverb: '',
+    proverb_reading: '',
     proverb_meaning: '',
     mood_tags,
     source: '',
