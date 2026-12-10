@@ -34,7 +34,7 @@ describe('今日の画面', () => {
     await render(<TodayScreen />);
 
     expect(screen.getByText('今日の道しるべ')).toBeTruthy();
-    expect(screen.getByText('いつも頑張っている人へ、少しでもエールを')).toBeTruthy();
+    expect(screen.getByText('がんばる毎日に、そっとひと言のエールを')).toBeTruthy();
     expect(screen.getByText('第1回')).toBeTruthy();
     expect(screen.getByText('過ちて改めざる、是を過ちと謂う')).toBeTruthy();
     expect(screen.getAllByText('孔子').length).toBeGreaterThan(0);

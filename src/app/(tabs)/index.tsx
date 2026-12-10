@@ -26,7 +26,7 @@ export default function TodayScreen() {
             <Text style={styles.appName} accessibilityRole="header">
               今日の道しるべ
             </Text>
-            <Text style={styles.tagline}>いつも頑張っている人へ、少しでもエールを</Text>
+            <Text style={styles.tagline}>がんばる毎日に、そっとひと言のエールを</Text>
           </View>
           <Pressable
             accessibilityRole="button"
