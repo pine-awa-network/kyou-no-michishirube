@@ -4,9 +4,9 @@ import { getDeliveryHistory } from '../delivery';
 
 /** テスト用の人物と言葉（カテゴリ違いを含める） */
 const persons: Person[] = [
-  { id: 1, name: '孔子', years: '', title: '思想家', profile: '', category: '偉人・思想家' },
-  { id: 2, name: '松下幸之助', years: '', title: '経営者', profile: '', category: '経営者' },
-  { id: 3, name: 'イチロー', years: '', title: '野球選手', profile: '', category: 'スポーツ選手' },
+  { id: 1, name: '孔子', years: '', title: '思想家', profile: '', category: '偉人・思想家', wiki_title: null },
+  { id: 2, name: '松下幸之助', years: '', title: '経営者', profile: '', category: '経営者', wiki_title: null },
+  { id: 3, name: 'イチロー', years: '', title: '野球選手', profile: '', category: 'スポーツ選手', wiki_title: null },
 ];
 const findPerson = (id: number) => persons.find((p) => p.id === id);
 

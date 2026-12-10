@@ -38,6 +38,7 @@ const persons: Person[] = [1, 2, 3].map((id) => ({
   title: '',
   profile: '',
   category: '偉人・思想家',
+  wiki_title: null,
 }));
 const quotes = [quote(1, '言葉いち'), quote(2, '言葉に'), quote(3, '言葉さん')];
 const plan = (nowIso: string, hour = 7, minute = 0) =>

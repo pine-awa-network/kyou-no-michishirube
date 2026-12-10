@@ -76,6 +76,9 @@ export function parsePersons(raw: unknown): Person[] {
       if (typeof p[key] !== 'string' || p[key] === '') fail(`${where}.${key} が空です`);
     }
     if (!isOneOf(PERSON_CATEGORIES, p.category)) fail(`${where}.category が不正です`);
+    if (!(p.wiki_title === null || (typeof p.wiki_title === 'string' && p.wiki_title !== ''))) {
+      fail(`${where}.wiki_title は文字列か null にしてください`);
+    }
     return p as unknown as Person;
   });
 }

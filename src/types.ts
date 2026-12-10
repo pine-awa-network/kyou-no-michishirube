@@ -53,4 +53,6 @@ export type Person = {
   title: string;
   profile: string;
   category: PersonCategory;
+  /** 日本語版 Wikipedia のページ名。ページがない人は null（Google 検索を開く） */
+  wiki_title: string | null;
 };

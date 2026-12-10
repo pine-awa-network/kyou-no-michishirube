@@ -37,6 +37,7 @@ const person: Person = {
   title: '',
   profile: '',
   category: '偉人・思想家',
+  wiki_title: '宮本武蔵',
 };
 
 describe('画像カードの文字', () => {
