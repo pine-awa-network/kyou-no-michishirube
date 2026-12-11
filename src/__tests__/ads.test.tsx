@@ -17,6 +17,11 @@ import { AdBanner } from '../components/AdBanner';
 import { __resetAdsForTest, initAds, resolveBannerUnitId } from '../lib/ads';
 import { __resetFavoritesMemoryForTest } from '../lib/favorites';
 
+// 広告オン（adsEnabled: true）のときのテスト。実際の admob.json の値には左右されない。オフのときは adsDisabled.test.tsx
+jest.mock('../constants/admob.json', () => ({
+  ...jest.requireActual('../constants/admob.json'),
+  adsEnabled: true,
+}));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
   useLocalSearchParams: jest.fn(() => ({})),

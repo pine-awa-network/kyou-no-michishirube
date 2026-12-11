@@ -5,9 +5,12 @@ import admob from '../constants/admob.json';
 
 /**
  * 広告（AdMob のバナーのみ。画面全体をふさぐ広告は使わない）。
- * ID は src/constants/admob.json の1か所で管理する。
+ * 出すかどうか（adsEnabled）と ID は src/constants/admob.json の1か所で管理する。
  * 配信は日本のみの予定のため、同意画面（UMP）は入れていない。
  */
+
+/** 広告を出すか。false の間は SDK を初期化せず、バナーも出さない（開発ビルドも同じ） */
+export const ADS_ENABLED: boolean = admob.adsEnabled;
 
 /** バナーの広告ユニット ID。開発ビルドと、本番の ID が未設定の間は Google のテスト用 ID */
 export function resolveBannerUnitId(
@@ -35,9 +38,11 @@ function setStatus(next: AdsStatus) {
 
 /**
  * 広告 SDK を初期化する（アプリ全体で1回。app/_layout.tsx）。
+ * adsEnabled が false なら何もしない。
  * 対象年齢13歳以上に合わせ、広告の内容の上限は "T"（Teen）。子ども向けの扱いにはしない。
  */
 export function initAds(): Promise<void> {
+  if (!ADS_ENABLED) return Promise.resolve();
   if (!started) {
     started = (async () => {
       try {

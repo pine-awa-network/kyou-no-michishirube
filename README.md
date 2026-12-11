@@ -118,6 +118,7 @@ JS・TypeScript・画面・`assets/data/` の JSON の変更は、Metro だけ�
 ### EAS
 
 - プロジェクト: `@pa-network/kyou-no-michishirube`（`app.json` の `extra.eas.projectId`）
+- production のビルドでは、使わない `SYSTEM_ALERT_WINDOW`（他のアプリの上に表示）の権限を `app.config.js` で外している（development / preview では残す）
 - `eas.json` のプロファイル: `development`（開発用ビルドの APK）・`preview`（APK）・`production`（AAB、versionCode は EAS のリモート管理）
 - Android の署名鍵（keystore）は EAS のサーバーで管理（初回ビルドで作成）
 
@@ -132,6 +133,7 @@ JS・TypeScript・画面・`assets/data/` の JSON の変更は、Metro だけ�
 ## 広告
 
 - AdMob のバナーのみ（画面全体をふさぐ広告は使わない）。今日・一覧・気分から・お気に入り・詳細・過去の月・タグ別一覧の画面の下部（タブの上）に置く。設定・出典の説明の画面には出さない
+- 広告を出すかどうかは `src/constants/admob.json` の `adsEnabled` で切り替える。最初の公開版は `false`（SDK を初期化せず、バナーも余白も出さない。開発ビルドも同じ）。AdMob の審査が通ったら `true` にし、本番の `androidAppId` と `androidBannerUnitId` を入れてビルドし直す。`false` の間は広告 ID の権限（`AD_ID` など）も `app.config.js` で外しているので、`true` にしたら Play Console の広告 ID の申告を「はい」に変える
 - ID は `src/constants/admob.json` だけで管理する。いまは Google 公式のテスト用 ID
   - `androidAppId`: アプリ ID（`app.config.js` がビルド時にマニフェストへ書き込む。変えたらネイティブビルドが必要）
   - `androidBannerUnitId`: バナーの広告ユニット ID。`null` の間は `TestIds.BANNER`。開発ビルド（`__DEV__`）は設定にかかわらず常に `TestIds.BANNER`
