@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View } from 'react-native';
 
 import { ScaledText } from '../ScaledText';
+import { breakAfterPeriods } from '../../lib/paragraphs';
 import { LEGEND_NOTE, legendNoteSeparator, quoteDisplayText } from '../../lib/quoteText';
 import { colors, fonts, radius, spacing } from '../../theme';
 import type { Person, Quote } from '../../types';
@@ -24,7 +25,7 @@ export function QuoteCard({ quote, person }: { quote: Quote; person: Person | un
       </ScaledText>
 
       <View style={styles.meaningBlock}>
-        <ScaledText style={styles.meaning}>{quote.meaning}</ScaledText>
+        <ScaledText style={styles.meaning}>{breakAfterPeriods(quote.meaning)}</ScaledText>
       </View>
 
       <View style={styles.footer}>

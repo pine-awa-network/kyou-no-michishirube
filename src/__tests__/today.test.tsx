@@ -41,7 +41,9 @@ describe('今日の画面', () => {
     expect(screen.getByText('思想家／『論語』衛霊公篇')).toBeTruthy();
     expect(screen.getByText('出典確認済み')).toBeTruthy();
     expect(
-      screen.getByText('失敗は誰にでもある。本当にいけないのは、失敗に気づいても直さないこと。'),
+      screen.getByText('失敗は誰にでもある。\n本当にいけないのは、失敗に気づいても直さないこと。', {
+        normalizer: (s) => s,
+      }),
     ).toBeTruthy();
     expect(screen.getByText(/^仕事で書類の数字を間違えて提出してしまった。/)).toBeTruthy();
     for (const title of ['言葉の背景', 'たとえば', 'うんちく', '関連することわざ', '人物紹介', 'こんな時に']) {

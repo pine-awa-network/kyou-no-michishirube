@@ -233,7 +233,7 @@ describe('詳細画面', () => {
     expect(screen.getByText('2027年 第10回')).toBeTruthy();
     expect(screen.getByText('天は人の上に人を造らず人の下に人を造らずと云えり')).toBeTruthy();
     expect(
-      screen.getByText('人は生まれながらに平等。差がつくのは、学ぶかどうかによる。'),
+      screen.getByText('人は生まれながらに平等。\n差がつくのは、学ぶかどうかによる。', { normalizer: (s) => s }),
     ).toBeTruthy();
     for (const title of ['言葉の背景', 'たとえば', 'うんちく', '関連することわざ', '人物紹介', 'こんな時に']) {
       expect(screen.getByText(title)).toBeTruthy();

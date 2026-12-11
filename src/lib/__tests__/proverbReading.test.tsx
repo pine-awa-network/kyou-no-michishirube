@@ -42,6 +42,18 @@ describe('ことわざの読み（proverb_reading）', () => {
   });
 });
 
+describe('言葉カードの「意味」', () => {
+  it('句点ごとに改行して表示する', async () => {
+    const q = allQuotes.find((x) => x.id === 1)!;
+    await render(<QuoteCard quote={q} person={findPerson(q.person_id)} />);
+    expect(
+      screen.getByText('失敗は誰にでもある。\n本当にいけないのは、失敗に気づいても直さないこと。', {
+        normalizer: (s) => s,
+      }),
+    ).toBeTruthy();
+  });
+});
+
 describe('「道」のマーク', () => {
   const q = allQuotes[0]!;
   const person = findPerson(q.person_id);

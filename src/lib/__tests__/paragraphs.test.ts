@@ -93,4 +93,16 @@ describe('うんちくの句点での改行（breakAfterPeriods）', () => {
       }
     }
   });
+
+  it('365本すべての meaning（言葉カードの「意味」） で、空の行や閉じかっこで始まる行ができず、文は変わらない', () => {
+    expect(allQuotes).toHaveLength(365);
+    for (const q of allQuotes) {
+      const result = breakAfterPeriods(q.meaning);
+      expect(result.replace(/\n/g, '')).toBe(q.meaning);
+      for (const line of result.split('\n')) {
+        expect(line.trim()).not.toBe('');
+        expect(line).not.toMatch(/^[」』）〉》】〕］｝”’)\]}]/);
+      }
+    }
+  });
 });
