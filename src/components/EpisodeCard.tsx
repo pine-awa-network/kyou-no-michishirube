@@ -1,14 +1,14 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ScaledText } from './ScaledText';
-import { formatDateLabel, type DeliveredDay } from '../lib/delivery';
+import { formatDateLabel, formatYearEpisode, type DeliveredDay } from '../lib/delivery';
 import { quoteOneLine } from '../lib/quoteText';
 import { colors, fonts, radius, spacing } from '../theme';
 import type { Person, Quote } from '../types';
 
 /**
- * 一覧画面の1回分のカード（第◯回・日付・言葉・人物名）。
- * 今日の回は「第◯回・今日」を琥珀色にし、枠線も琥珀にする。
+ * 一覧画面の1回分のカード（◯年 第◯回・日付・言葉・人物名）。
+ * 今日の回は「◯年 第◯回・今日」を琥珀色にし、枠線も琥珀にする。
  */
 export function EpisodeCard({
   day,
@@ -21,7 +21,7 @@ export function EpisodeCard({
   isToday: boolean;
   onPress: () => void;
 }) {
-  const episodeLabel = isToday ? `第${day.episode}回・今日` : `第${day.episode}回`;
+  const episodeLabel = `${formatYearEpisode(day)}${isToday ? '・今日' : ''}`;
   return (
     <Pressable
       accessibilityRole="button"
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   },
   today: { borderColor: colors.accent, borderWidth: 2 },
   pressed: { opacity: 0.7 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.sm },
   episode: { fontSize: 13, fontWeight: '700', color: colors.selected },
   episodeToday: { color: colors.accent },
   date: { fontSize: 13, color: colors.subText },

@@ -4,6 +4,7 @@ import {
   getDeliveryHistory,
   getTodayEntry,
   groupByMonth,
+  groupMonthsByYear,
   jstDateString,
 } from '../delivery';
 
@@ -11,15 +12,16 @@ const items = ['A', 'B', 'C'] as const;
 const utc = (iso: string) => new Date(`${iso}Z`);
 
 describe('getDeliveryHistory（1日ごとの配信記録）', () => {
-  it('開始日から今日まで新しい順。ループした回は日付ごとに現れる', () => {
-    const days = getDeliveryHistory(items, utc('2026-12-05T03:00:00'), '2026-12-01');
-    expect(days.map((d) => [d.date, d.episode, d.item])).toEqual([
-      ['2026-12-05', 2, 'B'],
-      ['2026-12-04', 1, 'A'],
-      ['2026-12-03', 3, 'C'],
-      ['2026-12-02', 2, 'B'],
-      ['2026-12-01', 1, 'A'],
+  it('開始日から今日まで新しい順。年をまたいで再び配信された言葉は日付ごとに現れる', () => {
+    const year = Array.from({ length: 365 }, (_, i) => i + 1);
+    const days = getDeliveryHistory(year, utc('2028-01-02T03:00:00'), '2027-01-01');
+    expect(days).toHaveLength(367);
+    expect(days.slice(0, 3)).toEqual([
+      { date: '2028-01-02', episode: 2, item: 2, year: 2028, yearEpisode: 2 },
+      { date: '2028-01-01', episode: 1, item: 1, year: 2028, yearEpisode: 1 },
+      { date: '2027-12-31', episode: 365, item: 365, year: 2027, yearEpisode: 365 },
     ]);
+    expect(days.at(-1)).toEqual({ date: '2027-01-01', episode: 1, item: 1, year: 2027, yearEpisode: 1 });
   });
 
   it('先頭（今日）は今日の画面の回と同じ', () => {
@@ -43,9 +45,9 @@ describe('getDeliveryHistory（1日ごとの配信記録）', () => {
     );
   });
 
-  it('開始日前は「今日・第1回」の1件だけ', () => {
-    expect(getDeliveryHistory(items, utc('2026-11-20T03:00:00'), '2026-12-01')).toEqual([
-      { date: '2026-11-20', episode: 1, item: 'A' },
+  it('開始日前は「今日・2027年 第1回」の1件だけ', () => {
+    expect(getDeliveryHistory(items, utc('2026-12-20T03:00:00'), '2027-01-01')).toEqual([
+      { date: '2026-12-20', episode: 1, item: 'A', year: 2027, yearEpisode: 1 },
     ]);
   });
 
@@ -97,6 +99,28 @@ describe('groupByMonth（月ごとのまとめ・日本時間）', () => {
       '2026-12-02',
       '2026-12-01',
     ]);
+  });
+});
+
+describe('groupMonthsByYear（年ごとのまとめ）', () => {
+  const years = (iso: string) =>
+    groupMonthsByYear(
+      groupByMonth(getDeliveryHistory(items, utc(iso), '2027-01-01')),
+    ).map((y) => [y.year, y.months.map((m) => m.key.slice(5))]);
+
+  it('1年目は年が1つだけ', () => {
+    expect(years('2027-03-10T03:00:00')).toEqual([[2027, ['03', '02', '01']]]);
+  });
+
+  it('年をまたぐと、新しい年から順に並ぶ', () => {
+    const result = years('2028-02-10T03:00:00');
+    expect(result.map(([year]) => year)).toEqual([2028, 2027]);
+    expect(result[0]![1]).toEqual(['02', '01']);
+    expect(result[1]![1]).toHaveLength(12);
+  });
+
+  it('空なら空', () => {
+    expect(groupMonthsByYear([])).toEqual([]);
   });
 });
 

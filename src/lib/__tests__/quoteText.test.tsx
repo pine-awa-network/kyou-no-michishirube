@@ -120,13 +120,14 @@ describe('1行にまとめる所（コピー・文字での共有・通知・検
   });
 
   it('言葉カード・画像カードは改行で表示（行末の全角スペースなし）、一覧・お気に入りのカードは1行', async () => {
-    const day = { date: '2026-12-24', episode: 24, item: q24 };
+    const yearEpisode = { year: 2027, yearEpisode: 24 };
+    const day = { date: '2027-01-24', episode: 24, item: q24, ...yearEpisode };
     await render(
       <>
         <QuoteCard quote={q24} person={yozan} />
         <ShareCard quote={q24} person={yozan} />
         <EpisodeCard day={day} person={yozan} isToday={false} onPress={() => {}} />
-        <FavoriteCard quote={q24} person={yozan} episode={24} onPress={() => {}} onRemove={() => {}} />
+        <FavoriteCard quote={q24} person={yozan} yearEpisode={yearEpisode} onPress={() => {}} onRemove={() => {}} />
       </>,
     );
     expect(screen.getAllByText(Q24_DISPLAY, exact)).toHaveLength(2);

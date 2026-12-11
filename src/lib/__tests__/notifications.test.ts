@@ -2,7 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import type { Person, Quote } from '../../types';
-import { findPerson } from '../content';
+import { allQuotes, findPerson } from '../content';
 import {
   __resetNotificationStateForTest,
   buildNotificationSchedule,
@@ -32,7 +32,7 @@ const quote = (id: number, text: string): Quote => ({
   status: '公開',
   video_query: '',
 });
-const persons: Person[] = [1, 2, 3].map((id) => ({
+const persons: Person[] = Array.from({ length: 60 }, (_, i) => i + 1).map((id) => ({
   id,
   name: `人物${id}`,
   years: '',
@@ -41,7 +41,10 @@ const persons: Person[] = [1, 2, 3].map((id) => ({
   category: '偉人・思想家',
   wiki_title: null,
 }));
-const quotes = [quote(1, '言葉いち'), quote(2, '言葉に'), quote(3, '言葉さん')];
+const quotes = [
+  quote(1, '言葉いち'),
+  ...Array.from({ length: 59 }, (_, i) => quote(i + 2, `言葉${i + 2}`)),
+];
 const plan = (nowIso: string, hour = 7, minute = 0) =>
   buildNotificationSchedule({
     quotes,
@@ -90,19 +93,35 @@ describe('buildNotificationSchedule（予約内容）', () => {
     expect(new Date(plans[0]!.triggerAt).toISOString()).toBe('2026-12-04T22:00:00.000Z');
   });
 
-  it('日ごとにその日の回の言葉（ループ込み）', () => {
+  it('日ごとにその日の回の言葉', () => {
     const plans = plan('2026-12-05T03:00:00Z');
-    // 12/6 は開始から5日 → 5 % 3 = 2 → 第3回
-    expect(plans.slice(0, 4).map((p) => [p.date, p.episode, p.body])).toEqual([
-      ['2026-12-06', 3, '言葉さん ── 人物3'],
-      ['2026-12-07', 1, '言葉いち ── 人物1'],
-      ['2026-12-08', 2, '言葉に ── 人物2'],
-      ['2026-12-09', 3, '言葉さん ── 人物3'],
+    // 12/6 は開始から5日 → 6本目
+    expect(plans.slice(0, 3).map((p) => [p.date, p.episode, p.body])).toEqual([
+      ['2026-12-06', 6, '言葉6 ── 人物6'],
+      ['2026-12-07', 7, '言葉7 ── 人物7'],
+      ['2026-12-08', 8, '言葉8 ── 人物8'],
     ]);
     plans.forEach((p, i) => {
       if (i > 0) expect(p.quoteId).not.toBe(plans[i - 1]!.quoteId);
     });
     expect(plans.every((p) => p.title === '今日の道しるべ')).toBe(true);
+  });
+
+  it('年末年始をまたぐ予約：2028年のデータがない間は、1/1 から2027年の第1回の言葉', () => {
+    const plans = buildNotificationSchedule({
+      quotes: allQuotes,
+      findPerson,
+      now: new Date('2027-12-30T03:00:00Z'),
+      startDate: '2027-01-01',
+      hour: 7,
+      minute: 0,
+    });
+    expect(plans.slice(0, 3).map((p) => [p.date, p.quoteId])).toEqual([
+      ['2027-12-31', 365],
+      ['2028-01-01', 1],
+      ['2028-01-02', 2],
+    ]);
+    expect(plans[1]!.body).toBe('過ちて改めざる、是を過ちと謂う ── 孔子');
   });
 
   it('時刻の指定（21:30）も日本時間', () => {
@@ -214,14 +233,14 @@ describe('scheduleTestNotification（開発用のテスト通知）', () => {
   });
 
   it('毎朝のお知らせと同じチャンネル・同じ内容（今日の回）・同じ押した時の画面で、指定秒数後に出す', async () => {
-    const now = new Date('2026-12-01T03:00:00Z'); // 日本時間 12/1 正午 → 第1回（孔子）
+    const now = new Date('2027-01-01T03:00:00Z'); // 日本時間 1/1 正午 → 第1回（孔子）
     await expect(scheduleTestNotification(10, now)).resolves.toBe(true);
     expect(N.cancelAllScheduledNotificationsAsync).not.toHaveBeenCalled(); // 毎朝の予約は消さない
     expect(N.scheduleNotificationAsync).toHaveBeenCalledWith({
       content: {
         title: '今日の道しるべ',
         body: '過ちて改めざる、是を過ちと謂う ── 孔子',
-        data: { url: '/', date: '2026-12-01' },
+        data: { url: '/', date: '2027-01-01' },
       },
       trigger: {
         type: 'date',

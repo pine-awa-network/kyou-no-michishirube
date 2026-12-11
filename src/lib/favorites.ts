@@ -5,7 +5,7 @@ import { useEffect, useSyncExternalStore } from 'react';
  * お気に入り（保存した言葉）。端末内の AsyncStorage にだけ保存する（機種変更では引き継がれない）。
  *
  * 保存形式: { version: 1, items: [{ id, savedAt }] }（items は新しく登録した順）
- * id は quotes.json の id。回の番号ではなく言葉そのものを保存するので、ループで同じ言葉が再配信されても1件。
+ * id は quotes.json の id。回の番号ではなく言葉そのものを保存するので、年をまたいで同じ言葉が再配信されても1件。
  */
 
 export const FAVORITES_STORAGE_KEY = 'kyou-no-michishirube:favorites:v1';

@@ -54,13 +54,13 @@ describe('quotesForMoodTag（タグ別一覧）', () => {
     expect(quotesForMoodTag(history, '疲れた時').map((d) => d.item.id)).toEqual([1]);
   });
 
-  it('ループで何度も配信された言葉は1件にまとめ、新しい順・いちばん新しい配信日', () => {
-    // 12/1〜12/8: 1,2,3,1,2,3,1,2
-    const history = getDeliveryHistory(quotes, new Date('2026-12-08T03:00:00Z'), '2026-12-01');
+  it('年をまたいで何度も配信された言葉は1件にまとめ、新しい順・いちばん新しい配信日', () => {
+    // 2027年は 1,2,3 のあと年末まで 3、2028年は 1,2
+    const history = getDeliveryHistory(quotes, new Date('2028-01-02T03:00:00Z'), '2027-01-01');
     const result = quotesForMoodTag(history, '疲れた時');
     expect(result.map((d) => [d.item.id, d.date])).toEqual([
-      [1, '2026-12-07'],
-      [3, '2026-12-06'],
+      [1, '2028-01-01'],
+      [3, '2027-12-31'],
     ]);
   });
 

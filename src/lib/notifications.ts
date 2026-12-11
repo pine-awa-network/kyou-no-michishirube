@@ -5,8 +5,7 @@ import { useSyncExternalStore } from 'react';
 
 import type { Person, Quote } from '../types';
 import { getDeliverableQuotes, findPerson } from './content';
-import { dayNumberToDate, getTodayEntry, jstDayNumber } from './delivery';
-import { getDeliveryStartDate } from './devDate';
+import { DELIVERY_START_DATE, dayNumberToDate, getTodayEntry, jstDayNumber } from './delivery';
 import { quoteOneLine } from './quoteText';
 
 /**
@@ -172,7 +171,7 @@ export function syncDailyNotifications(opts: {
       quotes: getDeliverableQuotes(),
       findPerson,
       now: opts.now ?? new Date(),
-      startDate: getDeliveryStartDate(),
+      startDate: DELIVERY_START_DATE,
       hour: opts.hour,
       minute: opts.minute,
     });
@@ -207,7 +206,7 @@ export async function scheduleTestNotification(seconds = 10, now: Date = new Dat
   const state = await ensurePermission(true);
   if (state !== 'granted') return false;
   const channelId = await ensureChannel();
-  const entry = getTodayEntry(getDeliverableQuotes(), now, getDeliveryStartDate());
+  const entry = getTodayEntry(getDeliverableQuotes(), now);
   if (!entry) return false;
   await Notifications.scheduleNotificationAsync({
     content: {

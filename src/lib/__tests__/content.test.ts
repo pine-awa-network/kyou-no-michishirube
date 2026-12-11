@@ -1,6 +1,7 @@
 import personsJson from '../../../assets/data/persons.json';
 import quotesJson from '../../../assets/data/quotes.json';
 import { findUnknownMoodTags } from '../../constants/moodTags';
+import { getTodayEntry } from '../delivery';
 import { quoteOneLine } from '../quoteText';
 import quoteOneLineTexts from './fixtures/quoteOneLineTexts.json';
 import {
@@ -380,10 +381,20 @@ describe('配信対象の status', () => {
     expect(deliverableStatuses(true)).toEqual(['下書き', '確認済み', '公開']);
   });
 
-  it('いまは365件すべて「下書き」なので、開発中は365件・本番は0件', () => {
-    expect(allQuotes.filter((q) => q.status !== '下書き').map((q) => q.id)).toEqual([]);
-    expect(getDeliverableQuotes(true)).toHaveLength(365);
-    expect(getDeliverableQuotes(false)).toHaveLength(0);
+  it('365件すべて「公開」なので、本番ビルドでも365件すべてが配信対象になる', () => {
+    expect(allQuotes.filter((q) => q.status !== '公開').map((q) => q.id)).toEqual([]);
+    const ids = Array.from({ length: 365 }, (_, i) => i + 1);
+    expect(getDeliverableQuotes(false).map((q) => q.id)).toEqual(ids);
+    expect(getDeliverableQuotes(true).map((q) => q.id)).toEqual(ids);
+  });
+
+  it('本番ビルドで、2027年の365日に365件が1日1件ずつ順番に配信される', () => {
+    const quotes = getDeliverableQuotes(false);
+    const delivered = Array.from({ length: 365 }, (_, i) => {
+      const noon = new Date(Date.UTC(2027, 0, 1 + i, 3));
+      return getTodayEntry(quotes, noon)?.item.id;
+    });
+    expect(delivered).toEqual(quotes.map((q) => q.id));
   });
 });
 

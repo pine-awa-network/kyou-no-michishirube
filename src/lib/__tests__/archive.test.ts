@@ -39,8 +39,8 @@ const quotes: Quote[] = [
   }),
 ];
 
-// 12/1 開始・12/7 時点 → 1,2,3,1,2,3,1（新しい順では 1,3,2,1,3,2,1）
-const history = getDeliveryHistory(quotes, new Date('2026-12-07T03:00:00Z'), '2026-12-01');
+// 2027/1/1 開始・2028/1/2 時点 → 2027年は 1,2,3 のあと年末まで 3、2028年は 1,2
+const history = getDeliveryHistory(quotes, new Date('2028-01-02T03:00:00Z'), '2027-01-01');
 const search = (q: string, days = history) =>
   searchDeliveredQuotes(days, q, findPerson).map((d) => d.item.id);
 
@@ -60,10 +60,10 @@ describe('searchDeliveredQuotes', () => {
     expect(search('英語')).toEqual([3]);
   });
 
-  it('ループで何度も配信された言葉も1回だけ、いちばん新しい配信日で出す', () => {
+  it('年をまたいで何度も配信された言葉も1回だけ、いちばん新しい配信日で出す', () => {
     const results = searchDeliveredQuotes(history, '孔子', findPerson);
     expect(results).toHaveLength(1);
-    expect(results[0]?.date).toBe('2026-12-07');
+    expect(results[0]?.date).toBe('2028-01-01');
   });
 
   it('全角・半角や大文字・小文字を区別しない', () => {

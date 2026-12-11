@@ -6,7 +6,7 @@ import { AdBanner } from '../../components/AdBanner';
 import { EpisodeDateRow, QuoteDetail } from '../../components/quote/QuoteDetail';
 import { Section, sectionText } from '../../components/quote/Section';
 import { findPerson } from '../../lib/content';
-import { formatDateLabel } from '../../lib/delivery';
+import { formatDateLabel, formatYearEpisode } from '../../lib/delivery';
 import { useDelivery } from '../../lib/useDelivery';
 import { colors, spacing } from '../../theme';
 
@@ -21,21 +21,23 @@ export default function EpisodeScreen() {
   const episode = Number(params.episode);
   const entry = Number.isInteger(episode) ? delivered.find((e) => e.episode === episode) : undefined;
   // 配信日は、配信記録に実在する（日付と回が一致する）場合だけ表示する
-  const date =
-    entry && params.date && history.some((d) => d.date === params.date && d.episode === episode)
-      ? params.date
+  const day =
+    entry && params.date
+      ? history.find((d) => d.date === params.date && d.episode === episode)
       : undefined;
+  // 「◯年 第◯回」は、一覧などから開いた時はその配信日、それ以外は最初の配信日のもの
+  const yearEpisode = day ?? entry;
   const person = entry ? findPerson(entry.item.person_id) : undefined;
 
   return (
     <SafeAreaView style={styles.root} edges={[]}>
-      <Stack.Screen options={{ title: entry ? `第${entry.episode}回` : '' }} />
+      <Stack.Screen options={{ title: yearEpisode ? formatYearEpisode(yearEpisode) : '' }} />
       <ScrollView contentContainerStyle={styles.content}>
-        {entry ? (
+        {entry && yearEpisode ? (
           <>
             <EpisodeDateRow
-              dateLabel={date ? formatDateLabel(date) : undefined}
-              episode={entry.episode}
+              dateLabel={day ? formatDateLabel(day.date) : undefined}
+              yearEpisode={yearEpisode}
             />
             <QuoteDetail quote={entry.item} person={person} deliveredIds={deliveredIds} />
           </>

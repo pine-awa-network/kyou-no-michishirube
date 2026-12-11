@@ -12,7 +12,7 @@ import { colors, fonts, spacing } from '../../theme';
 
 /**
  * お気に入り。新しく登録した順に並べる。
- * 配信済みの回だけを出す（開発中に配信開始日を動かして未配信になった回は隠れる）。
+ * 配信済みの回だけを出す（開発中に日付を戻して未配信になった回は隠れる）。
  */
 export default function FavoritesScreen() {
   const { loaded, items } = useFavorites();
@@ -47,7 +47,7 @@ export default function FavoritesScreen() {
           <FavoriteCard
             quote={entry.item}
             person={findPerson(entry.item.person_id)}
-            episode={entry.episode}
+            yearEpisode={entry}
             onPress={() => openEpisode(entry.episode)}
             onRemove={() => void removeFavorite(entry.item.id)}
           />

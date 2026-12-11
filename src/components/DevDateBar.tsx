@@ -1,45 +1,39 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { formatDateLabel, formatJstDate } from '../lib/delivery';
+import { formatJstDate, toJstDate } from '../lib/delivery';
 import {
-  DEV_ALT_START_DATE,
+  DEV_JUMP_DATES,
   isDevDateOverrideEnabled,
+  jumpToDevDate,
   resetDevDays,
   shiftDevDays,
-  toggleDevStartDate,
-  useDeliveryStartDate,
   useDevOffsetDays,
 } from '../lib/devDate';
 import { MIN_TOUCH_HEIGHT } from '../theme';
 
 /**
- * 開発ビルド専用：日付・配信開始日をずらして表示を確認するためのバー。
+ * 開発ビルド専用：日付をずらして表示を確認するためのバー（前日・翌日と、開始日・年末年始への移動）。
  * 本番（__DEV__ が false）では何も描画しない。
  */
 export function DevDateBar({ now }: { now: Date }) {
   const offset = useDevOffsetDays();
-  const startDate = useDeliveryStartDate();
   if (!isDevDateOverrideEnabled) return null;
-
-  const startShifted = startDate === DEV_ALT_START_DATE;
 
   return (
     <View style={styles.bar}>
       <View style={styles.row}>
         <Text style={styles.label}>
-          開発用 {formatJstDate(now)}
+          開発用 {toJstDate(now).year}年{formatJstDate(now)}
           {offset !== 0 ? `（${offset > 0 ? '+' : ''}${offset}日）` : ''}
         </Text>
         <DevButton label="◀ 前日" onPress={() => shiftDevDays(-1)} />
         <DevButton label="翌日 ▶" onPress={() => shiftDevDays(1)} />
         <DevButton label="今日" onPress={resetDevDays} />
       </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>配信開始日 {formatDateLabel(startDate)}</Text>
-        <DevButton
-          label={startShifted ? '開始日を戻す' : '開始日を9/1にする'}
-          onPress={toggleDevStartDate}
-        />
+      <View style={[styles.row, styles.jumpRow]}>
+        {DEV_JUMP_DATES.map((ymd) => (
+          <DevButton key={ymd} label={ymd} onPress={() => jumpToDevDate(ymd)} />
+        ))}
       </View>
     </View>
   );
@@ -67,6 +61,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  jumpRow: { flexWrap: 'wrap', justifyContent: 'space-between' },
   label: { flex: 1, fontSize: 12, color: '#5C4A00' },
   button: {
     minHeight: MIN_TOUCH_HEIGHT,

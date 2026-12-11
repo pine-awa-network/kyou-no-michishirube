@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ScaledText } from './ScaledText';
+import { formatYearEpisode, type YearEpisode } from '../lib/delivery';
 import { quoteOneLine } from '../lib/quoteText';
 import { colors, fonts, MIN_TOUCH_HEIGHT, radius, spacing } from '../theme';
 import type { Person, Quote } from '../types';
@@ -12,27 +13,29 @@ import type { Person, Quote } from '../types';
 export function FavoriteCard({
   quote,
   person,
-  episode,
+  yearEpisode,
   onPress,
   onRemove,
 }: {
   quote: Quote;
   person: Person | undefined;
-  episode: number;
+  /** その言葉の最初の配信日の、年と年内の回 */
+  yearEpisode: YearEpisode;
   onPress: () => void;
   onRemove: () => void;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${quoteOneLine(quote.text)}、${person?.name ?? ''}、第${episode}回`}
+      accessibilityLabel={`${quoteOneLine(quote.text)}、${person?.name ?? ''}、${formatYearEpisode(yearEpisode)}`}
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.body}>
         <ScaledText style={styles.text}>{quoteOneLine(quote.text)}</ScaledText>
         <ScaledText style={styles.meta}>
-          {person ? `${person.name}　` : ''}第{episode}回
+          {person ? `${person.name}　` : ''}
+          {formatYearEpisode(yearEpisode)}
         </ScaledText>
       </View>
       <Pressable

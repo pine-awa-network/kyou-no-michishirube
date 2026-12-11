@@ -8,24 +8,28 @@ import { DevDateBar } from '../../components/DevDateBar';
 import { EpisodeCard } from '../../components/EpisodeCard';
 import { CATEGORY_FILTERS, filterByCategory, searchDeliveredQuotes } from '../../lib/archive';
 import { findPerson } from '../../lib/content';
-import { formatMonthLabel, groupByMonth, monthKeyOf, type DeliveredDay } from '../../lib/delivery';
+import {
+  formatMonthLabel,
+  groupByMonth,
+  groupMonthsByYear,
+  monthKeyOf,
+  type DeliveredDay,
+} from '../../lib/delivery';
 import { openArchiveMonth, openEpisode } from '../../lib/navigation';
 import { useDelivery } from '../../lib/useDelivery';
 import { colors, fonts, MIN_TOUCH_HEIGHT, radius, spacing } from '../../theme';
 import type { PersonCategory, Quote } from '../../types';
 
-/** 「過去の月から選ぶ」で最初に出す月数 */
-const INITIAL_PAST_MONTHS = 3;
-
 /**
- * これまでの言葉。配信記録（未来の回を含まない）から、今月の回・過去の月・検索結果を出す。
+ * これまでの言葉。配信記録（未来の回を含まない）から、今月の回・過去の月（年 → 月）・検索結果を出す。
  * 月の区切りは日本時間。
  */
 export default function ListScreen() {
   const { now, today, history } = useDelivery();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<PersonCategory | null>(null);
-  const [showAllMonths, setShowAllMonths] = useState(false);
+  /** 年の見出しの開閉（押した年だけ記録する。既定はいちばん新しい年だけ開く） */
+  const [openYears, setOpenYears] = useState<Readonly<Record<number, boolean>>>({});
 
   const filtered = useMemo(
     () => filterByCategory(history, category, findPerson),
@@ -40,8 +44,7 @@ export default function ListScreen() {
 
   const currentMonth = monthKeyOf(today);
   const thisMonth = groups.find((g) => g.key === currentMonth)?.entries ?? [];
-  const pastMonths = groups.filter((g) => g.key < currentMonth);
-  const visiblePastMonths = showAllMonths ? pastMonths : pastMonths.slice(0, INITIAL_PAST_MONTHS);
+  const pastYears = groupMonthsByYear(groups.filter((g) => g.key < currentMonth));
 
   const renderCard = ({ item: day }: { item: DeliveredDay<Quote> }) => (
     <EpisodeCard
@@ -119,38 +122,43 @@ export default function ListScreen() {
   const pastMonthsSection = searching ? undefined : (
     <View style={styles.footer}>
       <Text style={[styles.heading, styles.headingSpaced]}>過去の月から選ぶ</Text>
-      {pastMonths.length === 0 ? (
-        <Text style={styles.empty}>過去の月はまだありません。</Text>
-      ) : (
-        <View style={styles.monthList}>
-          {visiblePastMonths.map((g, i) => (
+      {pastYears.length === 0 && <Text style={styles.empty}>過去の月はまだありません。</Text>}
+      {pastYears.map(({ year, months }, yearIndex) => {
+        const open = openYears[year] ?? yearIndex === 0;
+        return (
+          <View key={year} style={styles.monthList}>
+            {/* 年の見出し（押すと月の一覧を開閉） */}
             <Pressable
-              key={g.key}
               accessibilityRole="button"
-              accessibilityLabel={`${formatMonthLabel(g.key)}、${g.entries.length}件`}
-              onPress={() => openArchiveMonth(g.key, category)}
-              style={({ pressed }) => [
-                styles.monthRow,
-                i > 0 && styles.monthRowBorder,
-                pressed && styles.pressed,
-              ]}
+              accessibilityState={{ expanded: open }}
+              accessibilityLabel={`${year}年`}
+              onPress={() => setOpenYears((prev) => ({ ...prev, [year]: !open }))}
+              style={({ pressed }) => [styles.monthRow, styles.yearRow, pressed && styles.pressed]}
             >
-              <Text style={styles.monthLabel}>{formatMonthLabel(g.key)}</Text>
-              <Text style={styles.monthCount}>{g.entries.length}件</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.subText} />
+              <Text style={styles.yearLabel}>{year}年</Text>
+              <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.text} />
             </Pressable>
-          ))}
-        </View>
-      )}
-      {!showAllMonths && pastMonths.length > INITIAL_PAST_MONTHS && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setShowAllMonths(true)}
-          style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.moreText}>もっと前の月を見る</Text>
-        </Pressable>
-      )}
+            {open &&
+              months.map((g) => (
+                <Pressable
+                  key={g.key}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${formatMonthLabel(g.key)}、${g.entries.length}件`}
+                  onPress={() => openArchiveMonth(g.key, category)}
+                  style={({ pressed }) => [
+                    styles.monthRow,
+                    styles.monthRowBorder,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text style={styles.monthLabel}>{Number(g.key.slice(5))}月</Text>
+                  <Text style={styles.monthCount}>{g.entries.length}件</Text>
+                  <Ionicons name="chevron-forward" size={18} color={colors.subText} />
+                </Pressable>
+              ))}
+          </View>
+        );
+      })}
     </View>
   );
 
@@ -239,11 +247,7 @@ const styles = StyleSheet.create({
   monthRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   monthLabel: { flex: 1, fontSize: 15, color: colors.text },
   monthCount: { fontSize: 14, color: colors.subText },
-  moreButton: {
-    minHeight: MIN_TOUCH_HEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  moreText: { fontSize: 14, fontWeight: '700', color: colors.accent },
+  yearRow: { backgroundColor: colors.quoteCard },
+  yearLabel: { flex: 1, fontFamily: fonts.serifBold, fontSize: 16, lineHeight: 24, color: colors.text },
   pressed: { opacity: 0.7 },
 });

@@ -29,7 +29,7 @@ export function filterByCategory(
 }
 
 /**
- * 同じ言葉がループで何度も配信されていても1件にまとめる（いちばん新しい配信日を残す）。
+ * 同じ言葉が年をまたいで何度も配信されていても1件にまとめる（いちばん新しい配信日を残す）。
  * 入力は新しい順であること。
  */
 export function uniqueByQuote(days: readonly DeliveredDay<Quote>[]): DeliveredDay<Quote>[] {
@@ -58,7 +58,7 @@ export function normalizeForSearch(s: string): string {
  * 人物名・言葉本文・意味・背景・たとえば・うんちくから探す（空白区切りの語はすべて含むものだけ＝AND）。
  * 各項目の中の改行・スペースは取り除いてから探す（「成る為さねば」で「為せば成る　\n為さねば…」も見つかる）。
  * 項目どうしはつなげないので、項目の境目をまたいだ語では見つからない。
- * 同じ言葉がループで何度も配信されていても、結果には1回だけ（いちばん新しい配信日）出す。
+ * 同じ言葉が年をまたいで何度も配信されていても、結果には1回だけ（いちばん新しい配信日）出す。
  * 入力の並び（新しい順）を保つ。空の検索語は空の結果。
  */
 export function searchDeliveredQuotes(

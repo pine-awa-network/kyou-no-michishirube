@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ScaledText } from '../ScaledText';
+import { formatYearEpisode, type YearEpisode } from '../../lib/delivery';
 import { openMoodTag } from '../../lib/navigation';
 import { breakAfterPeriods, splitParagraphs } from '../../lib/paragraphs';
 import { colors, fonts, radius, spacing } from '../../theme';
@@ -11,19 +12,19 @@ import { QuoteCard } from './QuoteCard';
 import { Section, sectionText } from './Section';
 import { VideoSection } from './VideoSection';
 
-/** 日付と「第◯回」バッジ（日付がない場合はバッジだけ） */
+/** 日付と「◯年 第◯回」バッジ（日付がない場合はバッジだけ） */
 export function EpisodeDateRow({
   dateLabel,
-  episode,
+  yearEpisode,
 }: {
   dateLabel?: string;
-  episode: number;
+  yearEpisode: YearEpisode;
 }) {
   return (
     <View style={styles.dateRow}>
       {dateLabel ? <ScaledText style={styles.date}>{dateLabel}</ScaledText> : null}
       <View style={styles.episodeBadge}>
-        <ScaledText style={styles.episodeText}>第{episode}回</ScaledText>
+        <ScaledText style={styles.episodeText}>{formatYearEpisode(yearEpisode)}</ScaledText>
       </View>
     </View>
   );
@@ -107,7 +108,7 @@ export function QuoteDetail({
 }
 
 const styles = StyleSheet.create({
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  dateRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   date: { fontWeight: '700', fontSize: 16, color: colors.text },
   episodeBadge: {
     backgroundColor: colors.selected,

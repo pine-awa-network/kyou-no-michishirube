@@ -35,7 +35,7 @@ function expectSearchFallback(query: string) {
 describe('関連動画（video_url がある回）', () => {
   beforeEach(() => {
     jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-12-01T03:00:00Z')); // 第1回（孔子）
+    jest.setSystemTime(new Date('2027-01-01T03:00:00Z')); // 第1回（孔子）
     __resetDevOverridesForTest();
   });
   afterEach(() => jest.useRealTimers());

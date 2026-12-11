@@ -32,7 +32,7 @@ const params = jest.mocked(useLocalSearchParams);
 
 beforeEach(async () => {
   jest.useFakeTimers();
-  jest.setSystemTime(new Date('2026-12-05T03:00:00Z'));
+  jest.setSystemTime(new Date('2027-01-05T03:00:00Z'));
   await AsyncStorage.clear();
   __resetFavoritesMemoryForTest();
   __resetAdsForTest();
@@ -99,7 +99,7 @@ describe('広告を出す画面・出さない画面', () => {
     ['気分から', MoodScreen, {}],
     ['お気に入り', FavoritesScreen, {}],
     ['詳細', EpisodeScreen, { episode: '1' }],
-    ['過去の月', ArchiveMonthScreen, { month: '2026-11' }],
+    ['過去の月', ArchiveMonthScreen, { month: '2027-01' }],
     ['タグ別一覧', MoodTagScreen, { tag: '失敗した時' }],
   ];
   it.each(withAds)('%s の画面には、画面の一番下にバナーを1つ置く', async (_, Screen, p) => {

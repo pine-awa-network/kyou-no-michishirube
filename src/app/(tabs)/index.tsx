@@ -44,7 +44,7 @@ export default function TodayScreen() {
         {entry && quote ? (
           <>
             {/* 日付と回 */}
-            <EpisodeDateRow dateLabel={formatJstDate(now)} episode={entry.episode} />
+            <EpisodeDateRow dateLabel={formatJstDate(now)} yearEpisode={entry} />
             <QuoteDetail quote={quote} person={person} deliveredIds={deliveredIds} />
           </>
         ) : (
