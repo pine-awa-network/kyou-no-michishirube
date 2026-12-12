@@ -48,7 +48,15 @@
       "@react-native-community/datetimepicker",
       "expo-dev-client",
       "./plugins/with-windows-cmake.js",
-      "./plugins/with-gradle-memory.js"
+      "./plugins/with-gradle-memory.js",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "# WorkManager / Room: Room は生成クラス *_Impl をクラス名から引数なしコンストラクタで作るため、R8 に消させない\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class androidx.work.impl.WorkDatabase_Impl { *; }\n# WorkManager はワーカーをクラス名から (Context, WorkerParameters) で作る\n-keep class * extends androidx.work.ListenableWorker { <init>(android.content.Context, androidx.work.WorkerParameters); }"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
